@@ -7604,40 +7604,55 @@ if (typeof calculateCookingProfit === 'function') {
         return {count:0,cached:true};
     };
 
-    /* Miracle Parade artwork wins. Remove stale wiki image URLs and persist API replacements. */
+    /* Resilient artwork loading: try saved custom art, Miracle Parade, then the
+       established catalogue image endpoint before showing a placeholder. */
     let ppImageSaveTimer=0;
     function ppQueueImageSave(){
         clearTimeout(ppImageSaveTimer);
         ppImageSaveTimer=setTimeout(()=>{try{saveIngredients();}catch(e){}},1200);
     }
     function ppIsWikiImage(url){return /petitplanet\.wiki|fandom\.com|wiki\.gg/i.test(String(url||''));}
-    (ingredients||[]).forEach(item=>{if(ppIsWikiImage(item.image))item.image='';});
-    try{saveIngredients();}catch(e){}
+
     createIngredientImage=function(item){
         const wrapper=document.createElement('div');
         const img=document.createElement('img');
         img.className='item-image';img.alt=item.name;img.loading='lazy';
         img.style.cssText='width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:transparent;border-radius:10px';
         wrapper.appendChild(img);
-        let settled=false;
-        const showPlaceholder=()=>{if(settled)return;settled=true;wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());};
-        const use=url=>{if(!url)return false;settled=true;img.onerror=showPlaceholder;img.src=url;return true;};
-        const stored=ppIsWikiImage(item.image)?'':item.image;
-        if(stored){use(stored);return wrapper;}
-        if(ppIsWikiImage(item.image))item.image='';
+        let finished=false,apiTried=false;
+        const placeholder=()=>{if(finished)return;finished=true;wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());};
+        const candidates=[];
+        const stored=ppIsWikiImage(item.image)?'':String(item.image||'').trim();
+        if(stored)candidates.push({url:stored,source:'stored'});
         const category=String(item.category||'').toLowerCase();
         const groups=(category==='fish'||category==='seafood'||isAquariumCreature(item))?['creatures']:
             category==='flower'?['crops','forage']:['crops','forage','items','creatures'];
-        ppFirstImage(item.name,groups).then(url=>{
-            if(url){
-                item.image=url;
-                ppQueueImageSave();
-                use(url);
-            }else showPlaceholder();
-        }).catch(showPlaceholder);
+        const tryNext=async(index)=>{
+            if(finished)return;
+            if(index>=candidates.length){
+                if(!apiTried){apiTried=true;try{
+                    const apiUrl=await ppFirstImage(item.name,groups);
+                    if(apiUrl){candidates.push({url:apiUrl,source:'api'});tryNext(index);return;}
+                }catch(e){}}
+                const kind=['crop','fruit','flower','mushroom','vegetable','grain','seed'].includes(category)?'crop':'creature';
+                const fallbackUrl=catalogImageUrl(item.name,kind);
+                if(fallbackUrl&&!candidates.some(x=>x.url===fallbackUrl)){candidates.push({url:fallbackUrl,source:'catalog'});tryNext(index);return;}
+                placeholder();return;
+            }
+            const candidate=candidates[index];
+            img.onload=()=>{
+                if(finished)return;finished=true;
+                if(candidate.source==='api'){
+                    item.image=candidate.url;ppQueueImageSave();
+                }
+            };
+            img.onerror=()=>tryNext(index+1);
+            img.src=candidate.url;
+        };
+        if(ppIsWikiImage(item.image))item.image='';
+        tryNext(0);
         return wrapper;
     };
-
 
     let ppDishImageSaveTimer=0;
     createDishImage=function(name,customImage=''){
@@ -7647,18 +7662,35 @@ if (typeof calculateCookingProfit === 'function') {
         img.alt=name;img.loading='lazy';
         img.style.cssText='width:100%;height:128px;object-fit:contain;background:transparent;border-radius:10px';
         frame.appendChild(img);
-        let done=false;
-        const fallback=()=>{if(done)return;done=true;frame.innerHTML='<span aria-label="Dish artwork unavailable">🍲</span>';};
-        const apply=url=>{if(!url)return false;done=true;img.onerror=fallback;img.src=url;return true;};
+        let finished=false,apiTried=false;
+        const fallback=()=>{if(finished)return;finished=true;frame.innerHTML='<span aria-label="Dish artwork unavailable">🍲</span>';};
         const dish=(cookingDishes||[]).find(x=>ppNorm(x.name)===ppNorm(name));
-        if(customImage&&!ppIsWikiImage(customImage)){apply(customImage);return frame;}
+        const candidates=[];
+        if(customImage&&!ppIsWikiImage(customImage))candidates.push({url:String(customImage).trim(),source:'stored'});
+        const tryNext=async(index)=>{
+            if(finished)return;
+            if(index>=candidates.length){
+                if(!apiTried){apiTried=true;try{
+                    const apiUrl=await resolveMiracleParadeImage(name,'recipes');
+                    if(apiUrl){candidates.push({url:apiUrl,source:'api'});tryNext(index);return;}
+                }catch(e){}}
+                const catalogUrl=catalogImageUrl(name,'recipe');
+                if(catalogUrl&&!candidates.some(x=>x.url===catalogUrl)){candidates.push({url:catalogUrl,source:'catalog'});tryNext(index);return;}
+                fallback();return;
+            }
+            const candidate=candidates[index];
+            img.onload=()=>{
+                if(finished)return;finished=true;
+                if(candidate.source==='api'&&dish){
+                    dish.image=candidate.url;clearTimeout(ppDishImageSaveTimer);
+                    ppDishImageSaveTimer=setTimeout(()=>saveCookingDishes(),1200);
+                }
+            };
+            img.onerror=()=>tryNext(index+1);
+            img.src=candidate.url;
+        };
         if(dish&&ppIsWikiImage(dish.image))dish.image='';
-        resolveMiracleParadeImage(name,'recipes').then(url=>{
-            if(url){
-                if(dish){dish.image=url;clearTimeout(ppDishImageSaveTimer);ppDishImageSaveTimer=setTimeout(()=>saveCookingDishes(),1200);}
-                apply(url);
-            }else fallback();
-        }).catch(fallback);
+        tryNext(0);
         return frame;
     };
 
