@@ -6576,7 +6576,7 @@
                     entries.forEach(entry=>{
                         const card=document.createElement('article');card.className='museum-specimen-card'+((entry.data.star3||entry.data.radiant)?' museum-complete':'');
                         const photo=document.createElement('div');photo.className='museum-specimen-image';
-                        const specimen=ingredients.find(item=>ppNorm(item.name)===ppNorm(entry.name))||{name:entry.name,category:activeMuseum==='Insectorium'?'other':(zone==='Intertidal'?'seafood':'fish'),image:''};
+                        const specimen=ingredients.find(item=>ppNorm(item.name)===ppNorm(entry.name))||{name:entry.name,category:activeMuseum==='Insectorium'?'insect':(zone==='Intertidal'?'seafood':'fish'),image:''};
                         photo.appendChild(createIngredientImage(specimen));
                         const title=document.createElement('strong');title.className='museum-specimen-name';title.textContent=entry.name;
                         const controls=document.createElement('div');controls.className='museum-checks';
@@ -7624,9 +7624,19 @@ if (typeof calculateCookingProfit === 'function') {
         const candidates=[];
         const stored=ppIsWikiImage(item.image)?'':String(item.image||'').trim();
         if(stored)candidates.push({url:stored,source:'stored'});
-        const category=String(item.category||'').toLowerCase();
-        const groups=(category==='fish'||category==='seafood'||isAquariumCreature(item))?['creatures']:
-            category==='flower'?['crops','forage']:['crops','forage','items','creatures'];
+        const category=String(item.category||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
+        /* Miracle Parade's documented icon groups are creatures, crops, forage,
+           items and recipes. Insects are indexed inside creatures (there is no
+           separate insects/bugs icon group). Keep category aliases broad because
+           the companion uses both short labels and filter-style category names. */
+        const isInsectorium=isInsectoriumCreature(item)||['insect','insects','bug','bugs','insectorium'].includes(category);
+        const isAquatic=['fish','seafood','sea creature','sea creatures','aquatic','aquarium'].includes(category)||isAquariumCreature(item);
+        const isForage=/forag|mushroom|wild/.test(category);
+        const isCrop=/crop|fruit|grain|vegetable|seed|flower|plant/.test(category);
+        const groups=isInsectorium||isAquatic?['creatures']:
+            isForage?['forage','crops','items','creatures']:
+            isCrop?['crops','forage','items','creatures']:
+            ['items','forage','crops','creatures'];
         const tryNext=async(index)=>{
             if(finished)return;
             if(index>=candidates.length){
@@ -7634,7 +7644,7 @@ if (typeof calculateCookingProfit === 'function') {
                     const apiUrl=await ppFirstImage(item.name,groups);
                     if(apiUrl){candidates.push({url:apiUrl,source:'api'});tryNext(index);return;}
                 }catch(e){}}
-                const kind=['crop','fruit','flower','mushroom','vegetable','grain','seed'].includes(category)?'crop':'creature';
+                const kind=/crop|fruit|grain|vegetable|seed|flower|mushroom|forag|plant/.test(category)?'crop':'creature';
                 const fallbackUrl=catalogImageUrl(item.name,kind);
                 if(fallbackUrl&&!candidates.some(x=>x.url===fallbackUrl)){candidates.push({url:fallbackUrl,source:'catalog'});tryNext(index);return;}
                 placeholder();return;
