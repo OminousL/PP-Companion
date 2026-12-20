@@ -996,9 +996,9 @@
                 -->
                 <div class="card">
                     <h3>🥕 Recipe Ingredients</h3>
-                    <p class="small">
+                    <p class="small" style="margin-bottom: 15px;">
                         Select the ingredients and quantities used to make the selected dish.
-                    </p>
+                    </p><br>
                     <div id="cooking-recipe-rows"></div>
                     <!-- Recipe rows are loaded from the selected dish reference. -->
                     <button class="secondary"
@@ -2477,12 +2477,9 @@
             // ==========================================
             const starterDishes = [
                 {name:'Steamed Seafood',referenceProfit:null},
-                {name:'Catch of the Day',referenceProfit:null},
                 {name:'Aromatic Fruit Tea',referenceProfit:null},
-                {name:'Floral & Fruit Tea',referenceProfit:null},
                 {name:'Sizzling Mixed Fruit Skewers',referenceProfit:null},
                 {name:'Tomato Potato Cakes',referenceProfit:null},
-                {name:'Fruit Skewers',referenceProfit:null},
                 {name:'Dazzling Juice',referenceProfit:null,investigating:true},
                 {name:'Carrot & Meat Stew',referenceProfit:null,investigating:true},
                 {name:'Vibrant Veggie Juice',referenceProfit:null,investigating:true},
@@ -2491,7 +2488,6 @@
                 {name:'Seafood Clay Pot Rice',referenceProfit:null,investigating:true},
                 {name:'Fruity Seafood Laksa',referenceProfit:null,investigating:true},
                 {name:'Simmered Fish and Bamboo Soup',referenceProfit:null,investigating:true},
-                {name:'Floral Fruit Claypot',referenceProfit:null,investigating:true},
                 {name:'Pineapple Fish Skewers',referenceProfit:null,investigating:true},
                 {name:'Campfire-Grilled Fish',referenceProfit:null,investigating:true},
                 {name:'Seaside Skewers',referenceProfit:null,investigating:true},
@@ -2626,9 +2622,6 @@
                 'Tricolor Veggie Rice Bake': ['Grain [Rare] + Green Vegetable + Red Vegetable + Yellow Vegetable','Oven','Rare','Banquet',null,110,'Power Spread II']
             };
             const RECIPE_ALIASES = {
-                'Catch of the Day':'Catch of the Day Soup',
-                'Floral & Fruit Tea':'Blissful Floral & Fruit Tea',
-                'Floral Fruit Claypot':'Floral Fruit Claypot Milk',
                 'Country-Side Congee':'Country-Style Congee',
                 'Spicy Smash-atouille Rice':'Spicy Smashatouille Rice',
                 'Tomato & Bamboo Shoot Borscht':'Tomato & Bamboo Shoot Borscht',
@@ -3632,7 +3625,7 @@
                     "Desert":["Dung Beetle","Goliath Beetle","Guava Skipper","Owl Butterfly","Six-Spot Ground Beetle","Unicolored Scarab Beetle"]
                 },
                 "Aquarium":{
-                    "Coldwater":["Cherry Salmon","Chum Salmon","Golden Rainbow Trout","Golden Trout","Rainbow Trout","Redfin Pickerel","Redmoon Snakehead","Sockeye Salmon","Yellow Dappled Koi"],
+                    "Coldwater":["Cherry Salmon","Chum Salmon","Golden Rainbow Trout","Rainbow Trout","Redfin Pickerel","Redmoon Snakehead","Sockeye Salmon","Yellow Dappled Koi"],
                     "Warmwater":["Black Tilapia","Blackfin Pearlfish","Burton's Mouthbrooder","Calico Koi","Dwarf Snakehead","Eel Loach","Electric Yellow Cichlid","Fire Eel","Gold Leopard Dojo Loach","Golden Puffer","Golden Wonder Killifish","Hummingbird Tetra","Mint Tetra","Neon Tetra","Oscar","Phoenix Barb","Piranha","Red Tilapia","Red-Line Torpedo Barb","Red-Spotted Loach","Ropefish","Rose Danio","Royal Tetra","Shadow Bass","Silver Pacu","White Cloud Minnow","Zebrafish"],
                     "Coolwater":["Argus Snakehead","Black Carp","Blackspotted Pike","Bluegill","Goldfish","Grass Carp","Hooksnout Carp","Light's Bitterling","Mosquitofish","Noodlefish","Pond Smelt","Rainbow Shiner","Red Garra","Red-Striped Perch","Rice Fish","River Trout","Sockeye Salmon","Spined Loach","Yellow Dappled Koi"],
                     "Large Freshwater":["Alligator Gar","Arapaima","Giant Freshwater Stingray","Giant Snakehead","Kaluga","Speckled Peacock Bass","Whitespotted Pike"],
@@ -3947,16 +3940,6 @@
                 saveIngredients();
             }
             function loadCookingDishes(){
-                loadCookingDishesBase();
-                // The old Catch of the Day reference profit was based on a one-star-only estimate.
-                // Let the new rarity-and-all-star average calculate it instead.
-                cookingDishes.forEach(dish => {
-                    if (['catch of the day','catch of the day soup'].includes(String(dish.name || '').toLowerCase())) {
-                        dish.referenceProfit = null;
-                        // Migrate the former hard-coded 28-coin placeholder to dynamic pricing.
-                        if (Number(dish.sellingPrice) === 28) dish.sellingPrice = null;
-                    }
-                });
                 const existing = new Map(cookingDishes.map(d => [d.name.trim().toLowerCase(), d]));
                 USER_SUPPLIED_RECIPE_NAMES.forEach(name => {
                     const key = name.trim().toLowerCase();
@@ -4232,7 +4215,7 @@
             /* ==========================================================
                PERSONAL WORKFLOW UPDATE — RECIPE, INVENTORY & TASK CARDS
                ========================================================== */
-            const MYSTERIOUS_DISH_IMAGE = 'https://cdn.petitplanet.wiki/Mysterious_Dish_Icon.png';
+            const MYSTERIOUS_DISH_IMAGE = '';
 
             function wholeCoins(value) {
                 const n = Number(value);
@@ -6440,8 +6423,6 @@
                     {name:'image',label:'Dish Image URL',type:'url',value:dish?.image||''},
                     {name:'name',label:'Dish Name',value:dish?.name||''},
                     {name:'tier',label:'Dish tier',type:'select',value:meta[2]||'Uncommon',options:['Uncommon','Rare','Stellar','Miracle Feast'].map(v=>({value:v,label:v}))},
-                    {name:'basePrice',label:'Dish base price (before multipliers; blank uses ingredient value)',type:'text',inputMode:'decimal',value:dish?.basePrice??''},
-                    {name:'sellingPrice',label:'Sells for (optional; blank calculates automatically)',type:'number',step:'any',value:dish?.sellingPrice??''},
                     {name:'profit',label:'Profit (calculated automatically)',type:'readonly',value:profitEstimate==null?'Calculated after ingredient prices are available':`${profitEstimate>0?'+':''}${profitEstimate} 🪙`},
                     {name:'proficiency',label:'Proficiency',type:'select',value:dish?.proficiency||'Beginner',options:[{value:'Beginner',label:'Beginner (+0%)'},{value:'Proficient',label:'Proficient (+10%)'},{value:'Mastered',label:'Mastered (+15%)'},{value:'Perfect',label:'Perfect (+20%)'}]},
                     {name:'appliance',label:'Appliance',type:'select',value:meta[1]||'Cooking Pot',options:['Cooking Pot','Oven','Blender','Other'].map(v=>({value:v,label:v}))},
@@ -6741,13 +6722,14 @@ const PP_MANUAL_REFERENCE_OVERRIDES = {
             }
         },
         'Bamboo Shoot': {
-            image: 'https://cdn.petitplanet.wiki/Bamboo_Shoot_Icon.png',
             price: 2
         },
         'Bay Salmon': {image: 'https://cdn.miracleparade.com/icons/full/41270_Cre_3fish_guiyu_b.png'},
+        'Black Carp': {image: 'https://cdn.miracleparade.com/icons/full/41012_Cre_3fish_qingyu_b.png'},
         'Bluegill': {image: 'https://cdn.miracleparade.com/icons/full/41011_Cre_3fish_taiyangyu_b.png'},
         'Bluelined Angelfish': {image: 'https://cdn.miracleparade.com/icons/full/41268_Cre_3fish_landaihebaoyu_b.png'},
         'Brown Crab': {image: 'https://cdn.miracleparade.com/icons/full/43091_Cre_2biobeach_putonghuangdaoxie_b.png'},
+        'Calico Koi': {image: 'https://cdn.miracleparade.com/icons/full/41001_Cre_3fish_sansejinli_b.png'},
         'Clownfish': {image: 'https://cdn.miracleparade.com/icons/full/41287_Cre_3fish_xiaochouyu_b.png'},
         'Electric Blue Hermit Crab': {
             starPrices: {
@@ -6760,6 +6742,11 @@ const PP_MANUAL_REFERENCE_OVERRIDES = {
             }
         },
         'Golden Threadfin Bream': {image: 'https://cdn.miracleparade.com/icons/full/41251_Cre_3fish_hongshanyu_b.png'},
+        'Goldfish': {image: 'https://cdn.miracleparade.com/icons/full/41084_Cre_3fish_jiyu_b.png'},
+        'Gold Leopard Dojo Loach': {image: 'https://cdn.miracleparade.com/icons/full/41088_Cre_3fish_tangguobandianqiu_b.png'},
+        'Golden Puffer': {image: 'https://cdn.miracleparade.com/icons/full/41005_Cre_3fish_jinqiutun_b.png'},
+        'Golden Pinecone Fish': {image: 'https://cdn.miracleparade.com/icons/full/41260_Cre_3fish_songqiuyu_b.png'},
+        'Golden Wonder Killifish': {image: 'https://cdn.miracleparade.com/icons/full/41021_Cre_3fish_huangjinjiang_b.png'},
         'Grass Carp': {image: 'https://cdn.miracleparade.com/icons/full/41002_Cre_3fish_caoyu_b.png'},
         'Hermit Crab': {image: 'https://cdn.miracleparade.com/icons/full/43007_Cre_2biobeach_jijuxie_b.png'},
         'Hooksnout Carp': {
@@ -6770,6 +6757,7 @@ const PP_MANUAL_REFERENCE_OVERRIDES = {
         },
         'Mango': {price: 2},
         'Milkfish': {image: 'https://cdn.miracleparade.com/icons/full/41286_Cre_3fish_zhemuyu_b.png'},
+        'Moon Crab': {image: 'https://cdn.miracleparade.com/icons/full/43036_Cre_2biobeach_shenglilimingxie_b.png'},
         'Mosquitofish': {
             image: 'https://cdn.miracleparade.com/icons/full/41006_Cre_3fish_shiwenyu_b.png',
             starPrices: {
@@ -6778,20 +6766,41 @@ const PP_MANUAL_REFERENCE_OVERRIDES = {
         },
         'Plum': {price: 2},
         'Pearl Oyster': {image: 'https://cdn.miracleparade.com/icons/full/43029_Cre_2biobeach_zhubei_b.png'},
+        'Phoenix Barb': {image: 'https://cdn.miracleparade.com/icons/full/41022_Cre_3fish_qingzhuyu_b.png'},
+        'Red Tilapia': {image: 'https://cdn.miracleparade.com/icons/full/41020_Cre_3fish_caihongdiao_b.png'},
         'Sea Urchin': {image: 'https://cdn.miracleparade.com/icons/full/43014_Cre_2biobeach_haidan_b.png'},
         'Silver Pomfret': {image: 'https://cdn.miracleparade.com/icons/full/41254_Cre_3fish_yinchang_b.png'},
         'Tiger Prawn': {image: 'https://cdn.miracleparade.com/icons/full/43011_Cre_2biobeach_huwenduixia_b.png'},
         'Yellowfin Seabream': {image: 'https://cdn.miracleparade.com/icons/full/41303_Cre_3fish_huangjiaoli_b.png'},
         'Zebrafish': {image: 'https://cdn.miracleparade.com/icons/full/41081_Cre_3fish_feicuibanmayu_b.png'}
+        // '': {image: ''},
         // Leave fields out until you have verified values; null/blank means "no override".
     },
     dishes: {
         // Example: 'Dish Name': { basePrice: 42, strength: 50 }
         // 'Fruit-Infused Fish Stew': {basePrice: 25},
-        // 'Simmered Fish and Bamboo Soup': {
-        //     image: 'https://cdn.miracleparade.com/icons/full/2010052_GameplayEntity_Cook_xianduyutang_b.png',
+        'Baa-rilliant Cake': {
+            image: 'https://cdn.miracleparade.com/icons/full/2010072_GameplayEntity_Cook_yangyangdeyigao_b.png'
         //     basePrice: 28
-        // },
+        },
+        'Chromabloom Melon Tea': {image: 'https://cdn.miracleparade.com/icons/full/2010025_GameplayEntity_Cook_tianguaxiangcha_b.png'},
+        'Crystal Fish Rice': {image: 'https://cdn.miracleparade.com/icons/full/2010045_GameplayEntity_Cook_jingcaizhengyufan_b.png'},
+        'Dreamy Grilled Shrimp with Fruit': {image: 'https://cdn.miracleparade.com/icons/full/2010306_GameplayEntity_Cook_kaohaixiandaka_b.png'},
+        'Garden Fresh Pizza': {image: 'https://cdn.miracleparade.com/icons/full/2010317_GameplayEntity_Cook_tianyuanshuhuipisa_b.png'},
+        'Gingerbread Cookie': {image: 'https://cdn.miracleparade.com/icons/full/2010340_GameplayEntity_Cook_jiangbingquqi_b.png'},
+        'Glistening Fruit Pie': {image: 'https://cdn.miracleparade.com/icons/full/2010060_GameplayEntity_Cook_liulipingguopai_b.png'},
+        'Hearty Mixed Stew': {image: 'https://cdn.miracleparade.com/icons/full/2010043_GameplayEntity_Cook_manmandahuicai_b.png'},
+        'Net Fortune Braised Fish': {image: 'https://cdn.miracleparade.com/icons/full/2010073_GameplayEntity_Cook_nianyouyuqinggeng_b.png'},
+        'Pineapple Fish Skewers': {image: 'https://cdn.miracleparade.com/icons/full/2010302_GameplayEntity_Cook_guoxiangweiyuchuan_b.png'},
+        'Rare Claypot Medley': {image: 'https://cdn.miracleparade.com/icons/full/2010066_GameplayEntity_Cook_zhenxishijinshaguo_b.png'},
+        'Rare Crab & Spring Bamboo Broth': {image: 'https://cdn.miracleparade.com/icons/full/2010054_GameplayEntity_Cook_qingxiebaoyutang_b.png'},
+        'Seabreeze Lobster Stew': {image: 'https://cdn.miracleparade.com/icons/full/2010031_GameplayEntity_Cook_xianfengyipinguo_b.png'},
+        'Simmered Fish and Bamboo Soup': {image: 'https://cdn.miracleparade.com/icons/full/2010052_GameplayEntity_Cook_xianduyutang_b.png'},
+        'Spicy Smashatouille Rice': {image: 'https://cdn.miracleparade.com/icons/full/2010078_GameplayEntity_Cook_qieqieleilafan_b.png'},
+        'Tidal Wave Yogurt': {image: 'https://cdn.miracleparade.com/icons/full/2010110_GameplayEntity_Cook_chaoxiyouge_b.png'},
+        'Tomato & Bamboo Shoot Borscht': {image: 'https://cdn.miracleparade.com/icons/full/2010061_GameplayEntity_Cook_qingguosancaihui_b.png'},
+        'Tranquil Fruity Rice Brew': {image: 'https://cdn.miracleparade.com/icons/full/2010102_GameplayEntity_Cook_tiantianmiguoniang_b.png'}
+        // '': {image: ''},
     }
 };
 function ppApplyManualReferenceOverrides() {
@@ -7434,5 +7443,291 @@ if (typeof calculateCookingProfit === 'function') {
 }
 
 </script>
+
+<script id="pp-market-value-and-stability-patch">
+(function(){
+    'use strict';
+
+    /* Recipe planning uses recipe tags, not the exact batch ingredients.
+       Market value is the opportunity cost of using an item, even if it was grown or gathered. */
+    const ppMarketFallbacks = [
+        {re:/rare.*(fruit)|purple.*fruit/i, value:25},
+        {re:/fruit/i, value:2},
+        {re:/rare.*(vegetable|veg)/i, value:25},
+        {re:/vegetable|veg/i, value:6},
+        {re:/rare.*grain|grain.*rare/i, value:25},
+        {re:/grain|wheat|rice/i, value:6},
+        {re:/flower/i, value:2},
+        {re:/mushroom/i, value:2},
+        {re:/bamboo shoot/i, value:2},
+        {re:/rare.*fish|fish.*rare/i, value:30},
+        {re:/fish/i, value:14},
+        {re:/shore.?dweller|hermit crab/i, value:12},
+        {re:/rare.*seafood|seafood.*rare/i, value:30},
+        {re:/crab/i, value:12},
+        {re:/shrimp|prawn/i, value:15},
+        {re:/rare.*shellfish|shellfish.*rare/i, value:60},
+        {re:/shellfish|oyster|clam/i, value:25},
+        {re:/lobster/i, value:51},
+        {re:/sea.?urchin/i, value:21},
+        {re:/meat|egg|milk/i, value:2}
+    ];
+    function ppFallbackForSlot(text){
+        const raw=String(text||'');
+        if(/rare/i.test(raw) && /fruit/i.test(raw)) return /dragon/i.test(raw)?25:50;
+        if(/rare/i.test(raw) && /(vegetable|pepper|garlic)/i.test(raw)) return /pepper|garlic/i.test(raw)?25:50;
+        if(/rare/i.test(raw) && /grain/i.test(raw)) return /corn/i.test(raw)?50:25;
+        if(/rare/i.test(raw) && /(fish|seafood)/i.test(raw)) return 30;
+        if(/rare/i.test(raw) && /shellfish/i.test(raw)) return 60;
+        const hit=ppMarketFallbacks.find(x=>x.re.test(raw));
+        return hit?hit.value:null;
+    }
+    function ppSlotMarketEstimate(slot){
+        const text=String(slot?.text||'');
+        const qty=Math.max(1,Number(slot?.quantity)||1);
+        const storeOnly=/\b(meat|egg|milk)\b/i.test(text);
+        if(storeOnly) return {name:text,quantity:qty,dishUnit:2,costUnit:10,storeOnly:true};
+        let candidates=(ingredients||[]).filter(item=>{
+            try{return isCookingInventoryItem(item)&&recipeSlotMatchesIngredient(text,item);}catch(e){return false;}
+        });
+        const rarity=text.match(/\[(Common|Rare|Stellar)\]/i)?.[1];
+        if(rarity)candidates=candidates.filter(item=>!item.rarity||String(item.rarity).toLowerCase()===rarity.toLowerCase());
+        const star=Number(text.match(/\[(1|2|3)★\]/)?.[1]||0);
+        const priced=candidates.map(item=>{
+            const market=hasCreatureStarVariants(item)?getItemStarPrice(item,star||1):getItemBaseSaleValue(item);
+            const dishValue=item.dishValue!=null?ppNumber(item.dishValue):market;
+            return {item,market,dishValue};
+        }).filter(x=>x.market!=null&&x.dishValue!=null).sort((a,b)=>a.market-b.market);
+        if(priced.length){
+            const chosen=priced[0];
+            return {name:chosen.item.name+(star?` (${star}★)`:''),quantity:qty,dishUnit:chosen.dishValue,costUnit:chosen.market,storeOnly:false};
+        }
+        const fallback=ppFallbackForSlot(text);
+        if(fallback==null)return null;
+        const fallbackDish=/\b(meat|egg|milk)\b/i.test(text)?2:fallback;
+        return {name:text,quantity:qty,dishUnit:fallbackDish,costUnit:fallback,storeOnly:false,referenceFloor:true};
+    }
+    function ppDishMarketEstimate(dish){
+        if(!dish)return null;
+        const meta=dish.recipeMeta||RECIPE_REFERENCE[RECIPE_ALIASES[dish.name]||dish.name]||[];
+        const slots=parseRecipeSlots(meta);
+        if(!slots.length)return null;
+        const lines=slots.map(ppSlotMarketEstimate);
+        if(lines.some(x=>!x))return null;
+        return {
+            base:Math.round(lines.reduce((sum,x)=>sum+x.dishUnit*x.quantity,0)),
+            cost:Math.round(lines.reduce((sum,x)=>sum+x.costUnit*x.quantity,0)),
+            lines
+        };
+    }
+    getDishIngredientValueEstimate=function(dish){return ppDishMarketEstimate(dish)?.base??null;};
+    getDishIngredientCostEstimate=function(dish){return ppDishMarketEstimate(dish)?.cost??null;};
+    ppDishBaseValue=function(dish){return getDishIngredientValueEstimate(dish);};
+    getDishSellingPrice=function(dish){
+        const base=getDishIngredientValueEstimate(dish);
+        return base==null?null:Math.ceil(base*ppProficiencyMultiplier(dish));
+    };
+    getDishProfitEstimate=function(dish){
+        const sale=getDishSellingPrice(dish),cost=getDishIngredientCostEstimate(dish);
+        return sale==null||cost==null?null:sale-cost;
+    };
+
+    calculateCookingProfit=function(){
+        const select=document.getElementById('cooking-dish-select');
+        const dish=(cookingDishes||[]).find(x=>String(x.id)===String(select?.value||selectedCookingDishId));
+        const estimate=ppDishMarketEstimate(dish);
+        const breakdown=document.getElementById('cooking-ingredient-breakdown');
+        const ingredient=document.getElementById('cooking-ingredient-value');
+        const selling=document.getElementById('cooking-total-selling');
+        const profit=document.getElementById('cooking-profit-result');
+        const label=document.getElementById('cooking-outcome-label');
+        const status=document.getElementById('cooking-result-status');
+        const even=document.getElementById('cooking-break-even');
+        if(breakdown)breakdown.innerHTML='';
+        if(even?.parentElement)even.parentElement.style.display='none';
+        if(!dish||!estimate){
+            if(ingredient)ingredient.textContent='—';
+            if(selling)selling.textContent='—';
+            if(profit){profit.textContent='Choose a dish';profit.className='';}
+            if(label)label.textContent='Estimated Profit / Loss';
+            if(status)status.textContent='Choose a dish. The estimate uses the lowest-priced qualifying ingredient for each recipe tag and your selected proficiency.';
+            return;
+        }
+        estimate.lines.forEach(line=>{
+            const row=document.createElement('div');row.className='cooking-breakdown-line';
+            row.textContent=`${line.name} ×${line.quantity}: market value ${line.costUnit} 🪙 each${line.storeOnly?' · store purchase':line.referenceFloor?' · reference floor':''}`;
+            breakdown?.appendChild(row);
+        });
+        const sale=Math.ceil(estimate.base*ppProficiencyMultiplier(dish));
+        const net=sale-estimate.cost;
+        if(ingredient)ingredient.textContent=`${estimate.cost} 🪙`;
+        if(selling)selling.textContent=`${sale} 🪙`;
+        if(label)label.textContent=net>0?'Estimated Profit From Cooking':net<0?'Estimated Loss From Cooking':'Estimated Break-Even';
+        if(profit){profit.textContent=`${net>0?'+':''}${net} 🪙`;profit.className=net>0?'success':net<0?'loss':'neutral';}
+        if(status)status.textContent=`Estimated from recipe tags using market value (the Dough you could earn by selling ingredients separately), including for home-grown and gathered items. ${dish.proficiency||'Beginner'} proficiency is applied to dish value. Meat, Egg and Milk use 2 🪙 dish value but 10 🪙 purchase cost. This is a planning estimate, not a record of the exact ingredients consumed by a cooking batch.`;
+    };
+
+    /* Do not ask the player to reconstruct a batch. Recipe tags are the source of the estimate. */
+    function ppConfigureMarketCalculator(){
+        const recipeRows=document.getElementById('cooking-recipe-rows');
+        const recipeCard=recipeRows?.closest('.card');
+        if(recipeCard)recipeCard.style.display='none';
+        const info=document.getElementById('cooking-dish-information');
+        if(info)info.innerHTML='<p class="cooking-note">This calculator estimates the dish from its recipe tags. It does not require you to enter the exact ingredients consumed in a batch.</p>';
+        const subtitle=document.querySelector('#calculator .card .subtitle');
+        if(subtitle)subtitle.textContent='Compare the estimated dish sale value with the market value of the ingredients you would otherwise sell.';
+        const resultNote=document.getElementById('cooking-result-status');
+        if(resultNote)resultNote.textContent='Choose a dish to estimate its market-value profit or loss.';
+    }
+
+    /* Avoid parsing and rewriting a very large localStorage cache on every visit.
+       Price sync runs in the background so the page can render immediately. */
+    syncMiracleParadeReferenceData=async function(){
+        try{localStorage.removeItem(PP_MP_CACHE_KEY);}catch(e){}
+        if(!window.__ppMarketPriceRefreshStarted){
+            window.__ppMarketPriceRefreshStarted=true;
+            setTimeout(async()=>{
+                try{
+                    const response=await fetch(`${PP_MP_API}/export`,{headers:{Accept:'application/json'}});
+                    if(!response.ok)throw new Error(`Reference API returned ${response.status}`);
+                    const map=ppBuildReferenceMap(await response.json());
+                    if(!Object.keys(map).length)return;
+                    ppApplyReferenceMap(map);
+                    if(typeof ppApplyManualReferenceOverrides==='function')ppApplyManualReferenceOverrides();
+                    saveIngredients();
+                    renderAllIngredients();
+                    renderAllCookingDisplays();
+                    renderMuseumTracker();
+                }catch(error){console.warn('Background Miracle Parade price refresh failed:',error);}
+            },0);
+        }
+        return {count:0,cached:true};
+    };
+
+    /* Miracle Parade artwork wins. Remove stale wiki image URLs and persist API replacements. */
+    let ppImageSaveTimer=0;
+    function ppQueueImageSave(){
+        clearTimeout(ppImageSaveTimer);
+        ppImageSaveTimer=setTimeout(()=>{try{saveIngredients();}catch(e){}},1200);
+    }
+    function ppIsWikiImage(url){return /petitplanet\.wiki|fandom\.com|wiki\.gg/i.test(String(url||''));}
+    (ingredients||[]).forEach(item=>{if(ppIsWikiImage(item.image))item.image='';});
+    try{saveIngredients();}catch(e){}
+    createIngredientImage=function(item){
+        const wrapper=document.createElement('div');
+        const img=document.createElement('img');
+        img.className='item-image';img.alt=item.name;img.loading='lazy';
+        img.style.cssText='width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:transparent;border-radius:10px';
+        wrapper.appendChild(img);
+        let settled=false;
+        const showPlaceholder=()=>{if(settled)return;settled=true;wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());};
+        const use=url=>{if(!url)return false;settled=true;img.onerror=showPlaceholder;img.src=url;return true;};
+        const stored=ppIsWikiImage(item.image)?'':item.image;
+        if(stored){use(stored);return wrapper;}
+        if(ppIsWikiImage(item.image))item.image='';
+        const category=String(item.category||'').toLowerCase();
+        const groups=(category==='fish'||category==='seafood'||isAquariumCreature(item))?['creatures']:
+            category==='flower'?['crops','forage']:['crops','forage','items','creatures'];
+        ppFirstImage(item.name,groups).then(url=>{
+            if(url){
+                item.image=url;
+                ppQueueImageSave();
+                use(url);
+            }else showPlaceholder();
+        }).catch(showPlaceholder);
+        return wrapper;
+    };
+
+
+    let ppDishImageSaveTimer=0;
+    createDishImage=function(name,customImage=''){
+        const frame=document.createElement('div');
+        frame.className='dish-image-frame';
+        const img=document.createElement('img');
+        img.alt=name;img.loading='lazy';
+        img.style.cssText='width:100%;height:128px;object-fit:contain;background:transparent;border-radius:10px';
+        frame.appendChild(img);
+        let done=false;
+        const fallback=()=>{if(done)return;done=true;frame.innerHTML='<span aria-label="Dish artwork unavailable">🍲</span>';};
+        const apply=url=>{if(!url)return false;done=true;img.onerror=fallback;img.src=url;return true;};
+        const dish=(cookingDishes||[]).find(x=>ppNorm(x.name)===ppNorm(name));
+        if(customImage&&!ppIsWikiImage(customImage)){apply(customImage);return frame;}
+        if(dish&&ppIsWikiImage(dish.image))dish.image='';
+        resolveMiracleParadeImage(name,'recipes').then(url=>{
+            if(url){
+                if(dish){dish.image=url;clearTimeout(ppDishImageSaveTimer);ppDishImageSaveTimer=setTimeout(()=>saveCookingDishes(),1200);}
+                apply(url);
+            }else fallback();
+        }).catch(fallback);
+        return frame;
+    };
+
+    /* All catalogue entries are rendered; no incremental "Show more" controls. */
+    ppOmnidexLimit=Number.MAX_SAFE_INTEGER;
+    ppDishLimit=Number.MAX_SAFE_INTEGER;
+
+    /* Fertilizer tracker: directly below redemption reminder, above daily tasks. */
+    renderFertilizerTracker=function(){
+        const daily=document.getElementById('daily');if(!daily)return;
+        let card=document.getElementById('fertilizer-tracker-card');
+        if(!card){card=document.createElement('div');card.id='fertilizer-tracker-card';card.className='card fertilizer-tracker-card';}
+        const redemption=daily.querySelector('.redemption-section-card');
+        const tasks=daily.querySelector('.daily-tasks-card');
+        if(redemption)redemption.insertAdjacentElement('afterend',card);
+        else if(tasks)daily.insertBefore(card,tasks);
+        else daily.prepend(card);
+        const timestamp=getFertilizerTimerTimestamp();
+        const mins=Math.round(ppGetFertilizerCooldownMs()/60000);
+        card.innerHTML=`<details class="fertilizer-details">
+          <summary>🌱 Fertilizer Cooldown</summary>
+          <p id="fertilizer-timer-status" class="fertilizer-timer-status"></p>
+          <p class="small" id="fertilizer-last-recorded"></p>
+          <div class="fertilizer-settings">
+            <label>Cooldown (minutes)<input id="fertilizer-cooldown-minutes" type="number" min="1" max="10080" step="1" value="${mins}"></label>
+            <button type="button" class="secondary" id="fertilizer-save-cooldown">Save cooldown</button>
+          </div>
+          <div class="fertilizer-actions">
+            <button type="button" class="primary" id="fertilizer-start-now">I fertilized just now</button>
+            <button type="button" class="secondary" id="fertilizer-clear">Clear timer</button>
+          </div>
+        </details>`;
+        updateFertilizerCountdowns();
+        const last=card.querySelector('#fertilizer-last-recorded');
+        if(last)last.textContent=timestamp?`Last recorded: ${new Date(timestamp).toLocaleString()}`:'';
+        card.querySelector('#fertilizer-save-cooldown').addEventListener('click',()=>{
+            const value=Number(card.querySelector('#fertilizer-cooldown-minutes').value);
+            if(!Number.isSafeInteger(value)||value<1||value>10080){alert('Enter a cooldown between 1 and 10,080 minutes.');return;}
+            localStorage.setItem(PP_FERTILIZER_COOLDOWN_KEY,String(value));renderFertilizerTracker();
+        });
+        card.querySelector('#fertilizer-start-now').addEventListener('click',()=>{setFertilizerTimerTimestamp(Date.now());renderFertilizerTracker();});
+        card.querySelector('#fertilizer-clear').addEventListener('click',()=>{setFertilizerTimerTimestamp(0);renderFertilizerTracker();});
+    };
+
+    document.addEventListener('DOMContentLoaded',()=>{
+        (ingredients||[]).forEach(item=>{if(ppIsWikiImage(item.image))item.image='';});
+        (cookingDishes||[]).forEach(dish=>{if(ppIsWikiImage(dish.image))dish.image='';});
+        try{saveIngredients();saveCookingDishes();}catch(e){}
+        ppOmnidexLimit=Number.MAX_SAFE_INTEGER;
+        ppDishLimit=Number.MAX_SAFE_INTEGER;
+        const itemSearch=document.getElementById('ingredient-search');
+        if(itemSearch)itemSearch.oninput=ppDebounce(()=>{ppOmnidexLimit=Number.MAX_SAFE_INTEGER;renderIngredients();},120);
+        ['ingredient-filter','ingredient-status-filter','ingredient-sort'].forEach(id=>{
+            const control=document.getElementById(id);
+            if(control)control.onchange=()=>{ppOmnidexLimit=Number.MAX_SAFE_INTEGER;renderIngredients();};
+        });
+        const dishSearch=document.getElementById('dish-search');
+        if(dishSearch)dishSearch.oninput=ppDebounce(()=>{ppDishLimit=Number.MAX_SAFE_INTEGER;renderDishEncyclopedia();},120);
+        ['dish-filter','dish-buff-filter'].forEach(id=>{
+            const control=document.getElementById(id);
+            if(control)control.onchange=()=>{ppDishLimit=Number.MAX_SAFE_INTEGER;renderDishEncyclopedia();};
+        });
+        ppConfigureMarketCalculator();
+        renderFertilizerTracker();
+        renderAllIngredients();
+        renderAllCookingDisplays();
+    });
+})();
+</script>
+
     </body>
 </html>
