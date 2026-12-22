@@ -6715,15 +6715,8 @@
 const PP_MANUAL_REFERENCE_OVERRIDES = {
     ingredients: {
         // Add verified values here. Images from: https://miracleparade.com/developers/icons
-        'Arapaima': {
-            starPrices: {
-                1: 153,
-                2: 168
-            }
-        },
-        'Bamboo Shoot': {
-            price: 2
-        },
+        'Arapaima': {starPrices: {1: 153,2: 168}},
+        'Bamboo Shoot': {price: 2},
         'Bay Salmon': {image: 'https://cdn.miracleparade.com/icons/full/41270_Cre_3fish_guiyu_b.png'},
         'Black Carp': {image: 'https://cdn.miracleparade.com/icons/full/41012_Cre_3fish_qingyu_b.png'},
         'Bluegill': {image: 'https://cdn.miracleparade.com/icons/full/41011_Cre_3fish_taiyangyu_b.png'},
@@ -6731,16 +6724,8 @@ const PP_MANUAL_REFERENCE_OVERRIDES = {
         'Brown Crab': {image: 'https://cdn.miracleparade.com/icons/full/43091_Cre_2biobeach_putonghuangdaoxie_b.png'},
         'Calico Koi': {image: 'https://cdn.miracleparade.com/icons/full/41001_Cre_3fish_sansejinli_b.png'},
         'Clownfish': {image: 'https://cdn.miracleparade.com/icons/full/41287_Cre_3fish_xiaochouyu_b.png'},
-        'Electric Blue Hermit Crab': {
-            starPrices: {
-                1: 60
-            }
-        },
-        'Emperor Angelfish': {
-            starPrices: {
-                2: 40
-            }
-        },
+        'Electric Blue Hermit Crab': {starPrices: {1: 60}},
+        'Emperor Angelfish': {starPrices: {2: 40}},
         'Golden Threadfin Bream': {image: 'https://cdn.miracleparade.com/icons/full/41251_Cre_3fish_hongshanyu_b.png'},
         'Goldfish': {image: 'https://cdn.miracleparade.com/icons/full/41084_Cre_3fish_jiyu_b.png'},
         'Gold Leopard Dojo Loach': {image: 'https://cdn.miracleparade.com/icons/full/41088_Cre_3fish_tangguobandianqiu_b.png'},
@@ -6751,21 +6736,20 @@ const PP_MANUAL_REFERENCE_OVERRIDES = {
         'Hermit Crab': {image: 'https://cdn.miracleparade.com/icons/full/43007_Cre_2biobeach_jijuxie_b.png'},
         'Hooksnout Carp': {
             image: 'https://cdn.miracleparade.com/icons/full/41061_Cre_3fish_makouyu_b.png',
-            starPrices: {
-                2: 17
-            }
+            starPrices: {2: 17}
         },
         'Mango': {price: 2},
         'Milkfish': {image: 'https://cdn.miracleparade.com/icons/full/41286_Cre_3fish_zhemuyu_b.png'},
         'Moon Crab': {image: 'https://cdn.miracleparade.com/icons/full/43036_Cre_2biobeach_shenglilimingxie_b.png'},
         'Mosquitofish': {
             image: 'https://cdn.miracleparade.com/icons/full/41006_Cre_3fish_shiwenyu_b.png',
-            starPrices: {
-                2: 17
-            }
+            starPrices: {2: 17}
         },
         'Plum': {price: 2},
-        'Pearl Oyster': {image: 'https://cdn.miracleparade.com/icons/full/43029_Cre_2biobeach_zhubei_b.png'},
+        'Pearl Oyster': {
+            image: 'https://cdn.miracleparade.com/icons/full/43029_Cre_2biobeach_zhubei_b.png',
+            starPrices: {3: 32}
+        },
         'Phoenix Barb': {image: 'https://cdn.miracleparade.com/icons/full/41022_Cre_3fish_qingzhuyu_b.png'},
         'Red Tilapia': {image: 'https://cdn.miracleparade.com/icons/full/41020_Cre_3fish_caihongdiao_b.png'},
         'Sea Urchin': {image: 'https://cdn.miracleparade.com/icons/full/43014_Cre_2biobeach_haidan_b.png'},
@@ -6905,7 +6889,6 @@ TASK_GROUPS.immediate = [
     'Snowfall Daily Footprint (2)',
     'Snowfall Daily Footprint (3)',
     'Snowfall Daily Footprint (4)',
-    'Cooking - Max Daily Limit',
     'Deliver StarDash Order (1)',
     'Deliver StarDash Order (2)',
     'Deliver StarDash Order (3)',
@@ -6913,9 +6896,22 @@ TASK_GROUPS.immediate = [
     'Collect Shooting Star (1)',
     'Collect Shooting Star (2)',
     'Collect Shooting Star (3)',
+    'Find Starry Surprise Bells (1)',
+    'Find Starry Surprise Bells (2)',
+    'Find Starry Surprise Bells (3)',
     'Find and Break All Rocks',
     'Catch Golden Fish - River',
     'Catch Golden Fish - Sea',
+    'Collect 10 Mushrooms',
+    'Miracle Dish - Baked Rice Pudding (Wheat Cake alternative but miss out on buff)',
+    'Miracle Dish - Steamed Seafood',
+    'Miracle Dish - Veggie Stir-Fry (Bamboo Shoot only)',
+    'Miracle Dish - Catch of the Day Soup',
+    'Miracle Dish - Sizzling Mixed Fruit Skewers',
+    'Miracle Dish - Blissful Floral & Fruit Tea',
+    'Miracle Dish - Seafood Combo Noodle Soup (Veggie Soba alternative but veggies better used elsewhere)',
+    'Miracle Dish - Tomato Potato Cakes (not recommended to grind)',
+    'Cooking - Max Daily Limit',
     'Manage Farm and Crops',
     'Water Plants - Max 10 Pairs (Crossbreeding)',
     'Daily Login Rewards',
