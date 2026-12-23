@@ -1301,72 +1301,6 @@
 
         <script>
             const STORE_ONLY_INGREDIENTS = new Set(['meat','egg','milk']);
-            /* =========================================
-               DAILY TASK DATABASE
-            ========================================= */
-            const defaultDailyTasks = [
-                "Daily Log In Rewards",
-                "Buy 1st Star Anchor from the Loomix Mart",
-                "Buy 2nd Star Anchor from the Loomix Mart",
-                "Buy 3rd Star Anchors from the Loomix Mart",
-                "Claim first Daily Footprint",
-                "Snowfall Daily Footprint (1)",
-                "Snowfall Daily Footprint (2)",
-                "Snowfall Daily Footprint (3)",
-                "Snowfall Daily Footprint (4)",
-                "Deliver StarDash Order (1)",
-                "Deliver StarDash Order (2)",
-                "Deliver StarDash Order (3)",
-                "Check out Glenn's Goods",
-                "Mors Trivia Question",
-                "Chat with Yunguo",
-                "Give Yunguo a gift",
-                "Chat with Msafiri",
-                "Send Msafiri out on an Expedition",
-                "Give Msafiri a gift",
-                "Chat with Rebella",
-                "Give Rebella a gift",
-                "Chat with Heyu",
-                "Give Heyu a gift",
-                "Chat with Dorjelang",
-                "Give Dorjelang a gift",
-                "Buy a hat from Dorjelang",
-                "Do Memo Tasks or Neighbor Requests",
-                "Galactic Bazaar - Earn Daily Jellies",
-                "Find and break all Rocks",
-                "Get inspo card from tree (1)",
-                "Get inspo card from tree (2)",
-                "Water plants (10 max for crossbreeding)",
-                "Manage Your Farm and Crops",
-                "Cooking - Max out daily limit",
-                "Collect Drifting Star from the beach",
-                "Collect Shooting Star (1)",
-                "Collect Shooting Star (2)",
-                "Collect Shooting Star (3)",
-                "Starsea Voyage - Visit a New Planet",
-                "Starsea Voyage - Repeat Planet (1)",
-                "Starsea Voyage - Repeat Planet (2)",
-                "Sell crops on Greenmarket",
-                "Refill Visitor Gifts",
-                "Refill Trading Post",
-                "Chop remaining trees",
-                "Read Star Notes",
-                "Write Star Note (1)",
-                "Write Star Note (2)",
-                "Write Star Note (3)",
-                "Visit Other Planets to buy daily item (1)",
-                "Visit Other Planets to buy daily item (2)",
-                "Visit Other Planets to buy daily item (3)",
-                "Visit Other Planets to buy daily item (4)",
-                "Visit Other Planets to buy daily item (5)",
-                "Invite Neighbor for a Saturday Meal",
-                "Invite Neighbor for a Sunday Meal",
-                "Check for Redemption Codes - Last checked 12/11"
-            ];
-
-            // Original price reference tasks retained for migration
-            
-
             /* ==========================================
                DAILY TASK STORAGE
             ========================================== */
@@ -1390,297 +1324,9 @@
                     Math.random().toString(36).slice(2, 11);
             }
 
-            /* ==========================================
-               DAILY TASK DEFAULTS
-            ========================================== */
-            let taskDefaults = {
-                daily: [...defaultDailyTasks]
-            };
-            function loadTaskDefaults() {
-                try {
-                    const saved = JSON.parse(
-                        localStorage.getItem(DEFAULTS_KEY) || 'null'
-                    );
-
-                    if (saved && Array.isArray(saved.daily)) {
-                        taskDefaults.daily = saved.daily.filter(
-                            task => typeof task === 'string' && task.trim()
-                        );
-                    }
-                } catch (error) {
-                    console.warn('Could not load daily task defaults:', error);
-
-                    taskDefaults.daily = [...defaultDailyTasks];
-                }
-            }
-            function saveTaskDefaults() {
-                try {
-                    localStorage.setItem(
-                        DEFAULTS_KEY,
-                        JSON.stringify(taskDefaults)
-                    );
-                } catch (error) {
-                    console.error('Could not save daily task defaults:', error);
-                    alert('Unable to save your default tasks.');
-                }
-            }
-
-            /* ==========================================
-               LOAD AND SAVE DAILY TASKS
-            ========================================== */
-            function saveState() {
-                try {
-                    localStorage.setItem(
-                        STORAGE_KEY,
-                        JSON.stringify(state)
-                    );
-                } catch (error) {
-                    console.error('Could not save daily tasks:', error);
-                    alert('Unable to save your daily tasks.');
-                }
-            }
-            function loadDailyState() {
-                loadTaskDefaults();
-                try {
-                    const saved = localStorage.getItem(STORAGE_KEY);
-                    if (saved !== null) {
-                        const parsed = JSON.parse(saved);
-                        if (Array.isArray(parsed.daily)) {
-                            state.daily = parsed.daily
-                                .filter(task =>
-                                    task &&
-                                    typeof task.text === 'string'
-                                )
-                                .map(task => ({
-                                    id: task.id || createId(),
-                                    text: task.text,
-                                    completed: task.completed === true,
-                                    isDefault: task.isDefault === true
-                                }));
-                        } else {
-                            state.daily = [];
-                        }
-                    } else {
-                        // First-time initialization.
-                        state.daily = taskDefaults.daily.map(text => ({
-                            id: createId(),
-                            text,
-                            completed: false,
-                            isDefault: true
-                        }));
-                    }
-                } catch (error) {
-                    console.error('Could not load daily tasks:', error);
-                    state.daily = taskDefaults.daily.map(text => ({
-                        id: createId(),
-                        text,
-                        completed: false,
-                        isDefault: true
-                    }));
-                }
-                saveState();
-            }
-
-            /* ==========================================
-               3 AM DAILY RESET
-            ========================================== */
-            // Daily and weekly reset times follow America/Los_Angeles, including daylight saving time.
-            function getPacificDateTimeParts(date = new Date()) {
-                const parts = new Intl.DateTimeFormat('en-US', {
-                    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit',
-                    day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23'
-                }).formatToParts(date);
-                return Object.fromEntries(parts.filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
-            }
-            // A daily cycle runs from 3:00 AM Pacific until 2:59 AM the following day.
-            function getDailyCycleDate(date = new Date()) {
-                const p = getPacificDateTimeParts(date);
-                const adjusted = new Date(Date.UTC(Number(p.year), Number(p.month)-1, Number(p.day)));
-                if (Number(p.hour) < 3) adjusted.setUTCDate(adjusted.getUTCDate()-1);
-                return `${adjusted.getUTCFullYear()}-${String(adjusted.getUTCMonth()+1).padStart(2,'0')}-${String(adjusted.getUTCDate()).padStart(2,'0')}`;
-            }
-            function checkDailyReset() {
-                const currentCycle = getDailyCycleDate();
-                let resetData = {};
-                try {
-                    resetData = JSON.parse(
-                        localStorage.getItem(RESET_KEY) || '{}'
-                    );
-                } catch (error) {
-                    console.warn('Could not read daily reset date:', error);
-                }
-
-                // Do nothing if the current daily cycle has already been processed.
-                if (resetData.dailyCycle === currentCycle) {
-                    return;
-                }
-
-                // Uncheck every task when a new cycle begins.
-                state.daily.forEach(task => {
-                    task.completed = false;
-                });
-                resetData.dailyCycle = currentCycle;
-                try {
-                    localStorage.setItem(
-                        RESET_KEY,
-                        JSON.stringify(resetData)
-                    );
-                } catch (error) {
-                    console.error('Could not save reset date:', error);
-                }
-                saveState();
-                renderDailyTasks();
-                console.log('Petit Planet daily tasks have reset!');
-            }
-
-            /* ==========================================
-               RENDER DAILY TASKS
-            ========================================== */
-
-            function renderDailyTasks() {
-                const list = document.getElementById('daily-list');
-                const counter = document.getElementById('daily-counter');
-                if (!list) return;
-                list.innerHTML = '';
-                state.daily.forEach(task => {
-                    const item = document.createElement('div');
-                    item.className = 'task-item' +
-                        (task.completed ? ' completed' : '');
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.checked = task.completed;
-                    checkbox.setAttribute('aria-label', 'Complete ' + task.text);
-                    checkbox.addEventListener('change', () => {
-                        task.completed = checkbox.checked;
-                        saveState();
-                        renderDailyTasks();
-                    });
-                    const text = document.createElement('span');
-                    text.textContent = task.text;
-                    text.style.flex = '1';
-                    text.style.cursor = 'pointer';
-                    text.addEventListener('click', () => {
-                        task.completed = !task.completed;
-                        saveState();
-                        renderDailyTasks();
-                    });
-                    const remove = document.createElement('button');
-                    remove.type = 'button';
-                    remove.className = 'danger';
-                    remove.textContent = '×';
-                    remove.title = 'Delete task';
-                    remove.addEventListener('click', () => {
-                        if (!confirm(`Delete "${task.text}"?`)) return;
-                        state.daily = state.daily.filter(
-                            existing => existing.id !== task.id
-                        );
-                        saveState();
-                        renderDailyTasks();
-                    });
-                    item.append(checkbox, text, remove);
-                    list.appendChild(item);
-                });
-                const completed = state.daily.filter(
-                    task => task.completed
-                ).length;
-                const total = state.daily.length;
-                const percentage = total === 0
-                    ? 0
-                    : Math.round((completed / total) * 100);
-                if (counter) {
-                    counter.textContent =
-                        `${completed}/${total} completed (${percentage}%)`;
-                }
-            }
-
-            /* ==========================================
-               ADD DAILY TASK
-            ========================================== */
-            function addDailyTask() {
-                const input = document.getElementById('daily-input');
-                if (!input) return;
-                const text = input.value.trim();
-                if (!text) {
-                    alert('Please enter a task.');
-                    return;
-                }
-                const duplicate = state.daily.some(
-                    task => task.text.toLowerCase() === text.toLowerCase()
-                );
-                if (duplicate) {
-                    alert('This task already exists.');
-                    return;
-                }
-                state.daily.push({
-                    id: createId(),
-                    text,
-                    completed: false,
-                    isDefault: false
-                });
-                input.value = '';
-                saveState();
-                renderDailyTasks();
-            }
-
-            /* ==========================================
-               MANUAL DAILY RESET
-            ========================================== */
-            function resetDaily() {
-                if (!confirm('Uncheck all daily tasks?')) return;
-                state.daily.forEach(task => {
-                    task.completed = false;
-                });
-                saveState();
-                renderDailyTasks();
-            }
-
-            /* ==========================================
-               EDIT DEFAULT DAILY TASKS
-            ========================================== */
-            function editDailyDefaults() {
-                const current = taskDefaults.daily.join('\n');
-                const updated = prompt(
-                    'Edit your default daily tasks.\n' +
-                    'Enter one task per line:',
-                    current
-                );
-                if (updated === null) return;
-                const tasks = updated
-                    .split('\n')
-                    .map(task => task.trim())
-                    .filter(Boolean);
-                if (!tasks.length) {
-                    alert('Please keep at least one default task.');
-                    return;
-                }
-                const uniqueTasks = [...new Set(tasks)];
-                const oldDefaults = state.daily.filter(
-                    task => task.isDefault
-                );
-                const customTasks = state.daily.filter(
-                    task => !task.isDefault
-                );
-                const updatedDefaults = uniqueTasks.map(text => {
-                    const existing = oldDefaults.find(
-                        task => task.text === text
-                    );
-                    return existing || {
-                        id: createId(),
-                        text,
-                        completed: false,
-                        isDefault: true
-                    };
-                });
-                taskDefaults.daily = uniqueTasks;
-                state.daily = [
-                    ...updatedDefaults,
-                    ...customTasks
-                ];
-                saveTaskDefaults();
-                saveState();
-                renderDailyTasks();
-                alert('Your default daily tasks have been updated!');
-            }
+            // The current grouped task blueprint is declared below.
+            // Saved defaults and task progress are loaded by the current task loader.
+            let taskDefaults = { daily: [], groups: {} };
 
             /* ==========================================
                INITIALIZE DAILY TASK SYSTEM
@@ -1725,136 +1371,8 @@
             let ingredients = [];
             let ingredientView = 'all';
 
-            // ==========================================
-            // STARTER INGREDIENT DATABASE
-            // ==========================================
-            const starterIngredients = [
-
-                // CROPS
-                ...[
-                    ['Wheat',12],['Rice',12],['Pepper',12],['Garlic',12],
-                    ['Corn',24],['Tomato',24],['Potato',24],
-                    ['Cabbage',24],['Cucumber',24],['Carrot',24],
-                    ['Eggplant',24],['Dragon Fruit',12],
-                    ['Cactus',2],['Bamboo Shoot',2],
-                    ['Wildgrass',1]
-                ].map(([name,price]) => ({name,category:'crop',price})),
-
-                // FRUITS
-                ...[
-                    ['Passion Fruit',24],['Melon',24],
-                    ['Pineapple',24],['Strawberry',24],
-                    ['Blueberry',24],['Mango',2],
-                    ['Avocado',2],['Plum',2],['Apple',2],
-                    ['Strange Pineapple',50]
-                ].map(([name,price]) => ({name,category:'fruit',price})),
-
-                // MUSHROOMS
-                {
-                    name:'Mushroom',
-                    category:'mushroom',
-                    price:20,
-                    notes:'Selling in Hexia'
-                },
-
-                // FISH
-                ...[
-                    ['Grass Carp',14],['Black Tilapia',14],
-                    ['Bay Salmon',14],['Turbot',14],
-                    ['Largetooth Flounder',14],
-                    ['Mosquitofish',15],['Yellowfin Seabream',15],
-                    ['Sardine',15],
-                    ['Black Carp',16],['Sweetfish',16],
-                    ['Hooksnout Carp',16],['Noodlefish',16],
-                    ['Red Tilapia',16],['Piranha',16],
-                    ['Eel Loach',16],['Electric Yellow Cichlid',16],
-                    ['Sharpbelly',16],['Obscure Pufferfish',16],
-                    ['Yellowback Demoiselle',16],['Bluelined Angelfish',16],
-                    ['Pinktail Triggerfish',16],
-                    ['Golden Threadfin Bream',16],
-                    ['Silver Pomfret',16],['Small Yellow Croaker',16],
-                    ['Milkfish',16],['Anchovy',16],
-                    ['Goldfish',17],['Grey Angelfish',17],
-                    ['Red Garra',20],['Brown-Marbled Grouper',20],
-                    ['Chum Salmon',33],['Spined Loach',33],
-                    ['Leopard Coral Grouper',33],
-                    ['Smallscale Toothfish',34],
-                    ['Bluegill',36],["Light's Bitterling",36],
-                    ['Silver Pacu',36],['Clownfish',36],
-                    ['Red Stingray',36],
-                    ["Burton's Mouthbrooder",37],
-                    ['Emperor Angelfish',37],
-                    ['Half-And-Half Chromis',37],
-                    ['Rice Fish',38],['Large Yellow Croaker',38],
-                    ['Canary Wrasse',38],
-                    ['Bluespotted Ribbontail Ray',38],
-                    ['Rainbow Shiner',40],['Argus Snakehead',40],
-                    ['Barred Spinefoot',40],
-                    ['Redfin Pickerel',42],['Zebrafish',43],
-                    ['Regal Tang',44],
-                    ['Sockeye Salmon',130],['Arapaima',153],
-                    ['Giant Freshwater Stingray',173],
-                    ['Whitespotted Pike',174],
-                    ['Golden Rainbow Trout',180],
-                    ['Blackspot Tuskfish',197],
-                    ['Melo Melo',220]
-                ].map(([name,price]) => ({
-                    name,
-                    category:'fish',
-                    price,
-                    rarity:price >= 100 ? 'Gold' : ''
-                })),
-
-                // SEA CREATURES
-                ...[
-                    ['Black Crab',20],
-                    ['Stained Collector Urchin',21],
-                    ['Moon Crab',22],['Tiger Prawn',22],
-                    ['Blue Crab',23],['Cushion Star',23],
-                    ['Sea Urchin',24],['Disk Abalone',24],
-                    ['Hermit Crab',25],['Calling Fiddler Crab',25],
-                    ['Tuberculate Pebble Crab',25],
-                    ['Mantis Shrimp',25],['Whiteleg Shrimp',25],
-                    ['Pearl Oyster',25],['Razor Clam',25],
-                    ['Sea Pineapple',25],['Bubble-Tip Anemone',25],
-                    ['Flower Crab',28],['Scalloped Spiny Lobster',29],
-                    ['Pink Spiny Lobster',51],
-                    ['Striped Bumblebee Shrimp',51],
-                    ['Sea Cactus',52],
-                    ['Six-Rayed Star',54],
-                    ['Candy-Striped Shrimp',57],
-                    ['Milky Fiddler Crab',58],
-                    ['Tuxedo Sea Urchin',58],
-                    ['Deep-Sea Clawed Lobster',59],
-                    ['Strawberry Crab',59],
-                    ['Skunk Cleaner Shrimp',59],
-                    ['True Lobster',60],['Blue Lobster',60],
-                    ['Spear Lobster',60],['Langoustine',60],
-                    ['Flat-Clawed Hermit Crab',60],
-                    ['Electric Blue Hermit Crab',60],
-                    ['Brown Crab',60],['Three-Spot Swimming Crab',60],
-                    ['Red Swimming Crab',60],['Calico Box Crab',60],
-                    ['Pea Pebble Crab',60],['Flat Rock Crab',60],
-                    ['Banded Coral Shrimp',60],
-                    ['Golden Mantis Shrimp',60],
-                    ['Magnificent Anemone Shrimp',60],
-                    ['Regal Thorny Oyster',60],
-                    ['Green Sea Urchin',60],['Morning Sun Star',60],
-                    ['Purple Scallop',60],
-                    ['Striped Hermit Crab',61],
-                    ['Heart Cockle',64],
-                    ['Keeltail Mantis Shrimp',65],
-                    ['Royal Cloak Scallop',65],
-                    ['Crystal Crab',68],['Angel Red Shrimp',68],
-                    ['Green Abalone',68],
-                    ['Sally Lightfoot Crab',69],
-                    ['Hingebeak Shrimp',70]
-                ].map(([name,price]) => ({
-                    name,
-                    category:'seafood',
-                    price
-                }))
-            ];
+            // Fresh installs are seeded from USER_SUPPLIED_CREATURE_CATALOG,
+            // USER_SUPPLIED_CROP_CATALOG and MUSEUM_DATA in the current loader below.
 
             // ==========================================
             // SAVE INGREDIENTS
@@ -1910,18 +1428,10 @@
                             const starValues = [1,2,3].map(n => item.starPrices?.[n]).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
                             if (starValues.length) item.price = Math.round(starValues.reduce((a,b)=>a+b,0) / starValues.length);
                         });
-                        saveIngredients();
                     } else {
-                        ingredients = starterIngredients.map(item => ({
-                            id: createId(),
-                            ...item,
-                            discovered: true,
-                            quantity: 0,
-                            rarity: item.rarity || '',
-                            notes: item.notes || '',
-                            image: item.image || ''
-                        }));
-                        saveIngredients();
+                        // Do not seed outdated observed prices or partial early-game records.
+                        // The current catalog loader adds the complete maintained catalog.
+                        ingredients = [];
                     }
                 } catch(error) {
                     console.error('Unable to load ingredients:', error);
@@ -3445,8 +2955,6 @@
                 initializeDailyTasks();
                 loadIngredients();
                 loadCookingDishes();
-                renderAllIngredients();
-                renderAllCookingDisplays();
                 const priceInput = document.getElementById(
                     'cooking-selling-price'
                 );
@@ -5510,12 +5018,11 @@
                     }
                     const rows = await ppIconGroupCache[group];
                     const target = ppNorm(name);
+                    // Only accept an exact normalized English-name match. Substring matches
+                    // can silently assign a different butterfly, beetle, flower, or crop.
                     const row = rows.find(entry => {
                         const label = ppReadName(entry) || entry.display_name || entry.englishName || '';
                         return ppNorm(label) === target;
-                    }) || rows.find(entry => {
-                        const label = ppNorm(ppReadName(entry) || entry.display_name || '');
-                        return label && (label.includes(target) || target.includes(label)) && Math.min(label.length,target.length) > 5;
                     });
                     const url = row ? ppExtractIconUrl(row) : '';
                     ppIconResultCache[key] = url || null;
@@ -6851,11 +6358,36 @@ function ppCleanOmnidexOnce() {
     localStorage.setItem(marker, '1');
     saveIngredients();
 }
+const PP_KNOWN_MISASSIGNED_IMAGE_NAMES = new Set([
+    'Azure Metallic Hedge Blue','Black Chafer Beetle','Bombardier Beetle','Butterfly Dragonfly',
+    'Common Bluebottle','Common Tiger','Common Yellow Swallowtail','Corrugated Leaf Beetle',
+    'Crimson Tip','Dark Bee','Elephant Hawk Moth','Firefly','Ground Beetle','Honey Bee',
+    'Honeypot Ant','Indigo Beetle','Jade Baron','Kabuto Beetle','Mantis','Redbase Jezebel',
+    'Satin Moth','Scarlet Skimmer','Silk Moth','Sixbar Swordtail','Squeaking Silkmoth',
+    'Tomato','Unicolored Scarab Beetle','Yellow-Headed Yellowjacket'
+].map(ppNorm));
+function ppClearKnownMisassignedImages() {
+    let changed = false;
+    const manual = PP_MANUAL_REFERENCE_OVERRIDES.ingredients || {};
+    (ingredients || []).forEach(item => {
+        if (!PP_KNOWN_MISASSIGNED_IMAGE_NAMES.has(ppNorm(item.name))) return;
+        const override = Object.entries(manual).find(([name]) => ppNorm(name) === ppNorm(item.name))?.[1];
+        if (override?.image) return;
+        if (/cdn\.miracleparade\.com\/icons\//i.test(String(item.image || ''))) {
+            item.image = '';
+            changed = true;
+        }
+    });
+    if (changed) saveIngredients();
+    return changed;
+}
+
 const ppOriginalLoadIngredients = loadIngredients;
 loadIngredients = function(...args) {
     const result = ppOriginalLoadIngredients.apply(this,args);
     ppCleanOmnidexOnce();
     ppApplyManualReferenceOverrides();
+    ppClearKnownMisassignedImages();
     return result;
 };
 const ppOriginalLoadCookingDishes = loadCookingDishes;
@@ -7587,8 +7119,8 @@ if (typeof calculateCookingProfit === 'function') {
         return {count:0,cached:true};
     };
 
-    /* Resilient artwork loading: try saved custom art, Miracle Parade, then the
-       established catalogue image endpoint before showing a placeholder. */
+    /* One shared ingredient-artwork helper serves Omnidex, Inventory and Omni-Gallery.
+       It tries saved/manual art, exact Miracle Parade matches, then the catalog fallback. */
     let ppImageSaveTimer=0;
     function ppQueueImageSave(){
         clearTimeout(ppImageSaveTimer);
@@ -7729,9 +7261,11 @@ if (typeof calculateCookingProfit === 'function') {
     };
 
     document.addEventListener('DOMContentLoaded',()=>{
-        (ingredients||[]).forEach(item=>{if(ppIsWikiImage(item.image))item.image='';});
-        (cookingDishes||[]).forEach(dish=>{if(ppIsWikiImage(dish.image))dish.image='';});
-        try{saveIngredients();saveCookingDishes();}catch(e){}
+        let ingredientImagesChanged=false;
+        let dishImagesChanged=false;
+        (ingredients||[]).forEach(item=>{if(ppIsWikiImage(item.image)){item.image='';ingredientImagesChanged=true;}});
+        (cookingDishes||[]).forEach(dish=>{if(ppIsWikiImage(dish.image)){dish.image='';dishImagesChanged=true;}});
+        try{if(ingredientImagesChanged)saveIngredients();if(dishImagesChanged)saveCookingDishes();}catch(e){}
         ppOmnidexLimit=Number.MAX_SAFE_INTEGER;
         ppDishLimit=Number.MAX_SAFE_INTEGER;
         const itemSearch=document.getElementById('ingredient-search');
@@ -7747,9 +7281,6 @@ if (typeof calculateCookingProfit === 'function') {
             if(control)control.onchange=()=>{ppDishLimit=Number.MAX_SAFE_INTEGER;renderDishEncyclopedia();};
         });
         ppConfigureMarketCalculator();
-        renderFertilizerTracker();
-        renderAllIngredients();
-        renderAllCookingDisplays();
     });
 })();
 </script>
