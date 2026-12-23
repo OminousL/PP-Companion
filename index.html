@@ -1365,59 +1365,7 @@
             ];
 
             // Original price reference tasks retained for migration
-            const defaultPrice = [
-                "Wheat / Rice / Pepper / Garlic - 12 🪙",
-                "Mushroom (Selling in Hexia) - 20 🪙",
-                "Corn / Tomato / Potato / Cabbage / Cucumber / Carrot / Eggplant - 24 🪙",
-                "Buy Star Anchors from the Loomix Mart",
-                "Passion Fruit / Melon / Pineapple / Strawberry / Blueberry - 24 🪙",
-                "Dragonfruit - 12 🪙",
-                "Mango / Avocado / Cactus / Plum / Apple / Bamboo Shoot / Flowers- 2 🪙",
-                "Strange Pinapple - 50 🪙",
-                "Grass Carp / Black Tilapia / Bay Salmon / Turbot / Largetooth Flounder - 14 🪙",
-                "Mosquito Fish / Yellow Seabream / Sardine - 15 🪙",
-                "Black Carp / Sweetfish / Hooksnout Carp / Noodlefish / Red Tilapia / Piranha / Eel Loach / Electric Yellow Cichlid / Sharpbelly / Obscure Pufferfish / Yellowback Demoiselle / Bluelined Angelfish / Pinktail Triggerfish / Golden Threadfin Bream / Silver Pomfret / Small Yellow Croaker / Milkfish / Anchovy - 16 🪙",
-                "Goldfish / Grey Angelfish - 17 🪙",
-                "Red Garra / Brown-Marbled Grouper - 20 🪙",
-                "Black Grab - 20 🪙",
-                "Stained Collector Urchin - 21 🪙",
-                "Moon Crab / Tiger Prawn - 22 🪙",
-                "Blue Crab / Cushion Star - 23 🪙",
-                "Sea Urchin / Disk Abalone - 24 🪙",
-                "Hermit Crab / Calling Fiddler Crab / Tuberculate Pebble Crab / Mantis Shrimp / Whiteleg Shrimp / Pearl Oyster / Razor Clam / Sea Pineapple / Bubble-Tip Anemone - 25 🪙",
-                "Flower Crab - 28 🪙",
-                "Scalloped Spiny Lobster - 29 🪙",
-                "P — Chum Salmon / Spined Loach / Leopard Coral Grouper - 33 🪙",
-                "P — Smallscale Toothfish - 34 🪙",
-                "P — Bluegill / Light's Bitterling / Silver Pacu / Clownfish / Red Stringray - 36 🪙",
-                "P — Burton's Mouthbrooder / Emperor Angelfish / Half-And-Half Chromis - 37 🪙",
-                "P — Rice Fish / Large Yellow Croaker / Canary Wrasse / Bluespotted Ribbontail Ray - 38 🪙",
-                "P — Rainbow Shiner / Argus Snakehead / Barred Spinefoot - 40 🪙",
-                "P — Redfin Pickerel - 42 🪙",
-                "P — Zebra Fish - 43 🪙",
-                "P — Regal Tang - 44 🪙",
-                "P — Pink Spiny Lobster / Striped Bumblebee Shrimp - 51 🪙",
-                "P — Sea Cactus - 52 🪙",
-                "P — Six-Rayed Star - 54 🪙",
-                "P — Candy-Striped Shrimp - 57 🪙",
-                "P — Milky Fiddler Crab / Tuxedo Sea Urchin - 58 🪙",
-                "P — Deep-Sea Clawed Lobster / Strawberry Crab / Skunk Cleaner Shrimp - 59 🪙",
-                "P — True Lobster / Blue Lobster / Spear Lobster / Langoustine / Flat-Clawed Hermit Crab / Electric Blue Hermit Crab / Brown Crab / Three-Spot Swimming Crab / Red Swimming Crab / Calico Box Crab / Pea Pebble Crab / Flat Rock Crab / Banded Coral Shrimp / Golden Mantis Shrimp / Magnificent Anemone Shrimp / Regal Thorny Oyster / Green Sea Urchin / Morning Sun Star / Purple Scallop - 60 🪙",
-                "P — Stripped Hermit Crab - 61 🪙",
-                "P — Heart Cockle - 64 🪙",
-                "P — Keeltail Mantis Shrimp / Royal Cloak Scallop - 65 🪙",
-                "P — Crystal Crab / Angel Red Shrimp / Green Abalone - 68 🪙",
-                "P — Sally Lightfoot Crab - 69 🪙",
-                "P — Hingebeak Shrimp - 70 🪙",
-                "G — Sockeye Salmon - 130 🪙",
-                "G — Arapaima - 153 🪙",
-                "G — Giant Freshwater Stingray - 173 🪙",
-                "G — Whitespotted Pike - 174 🪙",
-                "G — Golden Rainbow Trout - 180 🪙",
-                "G — Blackspot Tuskfish - 197 🪙",
-                "G — Melo Melo - 220 🪙",
-                "Wildgrass - 1 🪙"
-            ];
+            
 
             /* ==========================================
                DAILY TASK STORAGE
@@ -1787,7 +1735,7 @@
                     ['Wheat',12],['Rice',12],['Pepper',12],['Garlic',12],
                     ['Corn',24],['Tomato',24],['Potato',24],
                     ['Cabbage',24],['Cucumber',24],['Carrot',24],
-                    ['Eggplant',24],['Dragonfruit',12],
+                    ['Eggplant',24],['Dragon Fruit',12],
                     ['Cactus',2],['Bamboo Shoot',2],
                     ['Wildgrass',1]
                 ].map(([name,price]) => ({name,category:'crop',price})),
@@ -1814,7 +1762,7 @@
                     ['Grass Carp',14],['Black Tilapia',14],
                     ['Bay Salmon',14],['Turbot',14],
                     ['Largetooth Flounder',14],
-                    ['Mosquito Fish',15],['Yellow Seabream',15],
+                    ['Mosquitofish',15],['Yellowfin Seabream',15],
                     ['Sardine',15],
                     ['Black Carp',16],['Sweetfish',16],
                     ['Hooksnout Carp',16],['Noodlefish',16],
@@ -1842,7 +1790,7 @@
                     ['Bluespotted Ribbontail Ray',38],
                     ['Rainbow Shiner',40],['Argus Snakehead',40],
                     ['Barred Spinefoot',40],
-                    ['Redfin Pickerel',42],['Zebra Fish',43],
+                    ['Redfin Pickerel',42],['Zebrafish',43],
                     ['Regal Tang',44],
                     ['Sockeye Salmon',130],['Arapaima',153],
                     ['Giant Freshwater Stingray',173],
@@ -1859,7 +1807,7 @@
 
                 // SEA CREATURES
                 ...[
-                    ['Black Grab',20],
+                    ['Black Crab',20],
                     ['Stained Collector Urchin',21],
                     ['Moon Crab',22],['Tiger Prawn',22],
                     ['Blue Crab',23],['Cushion Star',23],
@@ -1893,7 +1841,7 @@
                     ['Regal Thorny Oyster',60],
                     ['Green Sea Urchin',60],['Morning Sun Star',60],
                     ['Purple Scallop',60],
-                    ['Stripped Hermit Crab',61],
+                    ['Striped Hermit Crab',61],
                     ['Heart Cockle',64],
                     ['Keeltail Mantis Shrimp',65],
                     ['Royal Cloak Scallop',65],
@@ -5074,7 +5022,18 @@
                 return Object.values(MUSEUM_DATA?.Aquarium||{}).some(list=>list.some(entry=>String(entry).toLowerCase()===String(name).toLowerCase()));
             }
             function hasCreatureStarVariants(item) {
-                return !!item && item.rarity!=='Stellar' && (['fish','seafood'].includes(String(item.category||'').toLowerCase()) || isAquariumCreature(item));
+                if (!item || String(item.rarity || '').trim().toLowerCase() === 'stellar') return false;
+                const category = String(item.category || '').trim().toLowerCase();
+                const categorySuggestsCreature = /fish|seafood|aquatic/.test(category);
+                const hasRecordedStarPrices = [1,2,3].some(star =>
+                    item.starPrices?.[star] !== null &&
+                    item.starPrices?.[star] !== undefined &&
+                    item.starPrices?.[star] !== ''
+                );
+                return item.hasStarVariants === true ||
+                    categorySuggestsCreature ||
+                    isAquariumCreature(item) ||
+                    hasRecordedStarPrices;
             }
             function isCookingInventoryItem(item) {
                 return !!item && !isInsectoriumCreature(item) && !['insect','bug','insectorium'].includes(String(item.category||'').toLowerCase());
@@ -5513,15 +5472,26 @@
             const ppIconGroupCache = {};
             const ppIconResultCache = {};
             function ppExtractIconUrl(row) {
-                const candidates = [
-                    row?.webp,row?.small,row?.icon,row?.image,row?.url,row?.src,row?.png,
-                    row?.webp_url,row?.image_url,row?.icon_url,row?.small_url,row?.large_url,
-                    row?.links?.small,row?.links?.webp,row?.links?.large,
-                    row?.assets?.webp,row?.assets?.png,
-                    row?.icon?.webp,row?.icon?.small,row?.icon?.url,
-                    row?.image?.webp,row?.image?.small,row?.image?.url
-                ];
-                return candidates.find(value => typeof value === 'string' && /^https?:\/\//i.test(value)) || '';
+                // The icon index has used both flat URL fields and nested image/link objects.
+                // Walk the complete icon record so a newly-added field cannot silently break artwork.
+                const preferred = [];
+                const other = [];
+                const seen = new WeakSet();
+                const walk = (value, key='') => {
+                    if (typeof value === 'string' && /^https?:\/\//i.test(value)) {
+                        const entry = {key:String(key).toLowerCase(),url:value};
+                        if (/(small|webp|icon|image|src|url)/.test(entry.key)) preferred.push(entry);
+                        else other.push(entry);
+                        return;
+                    }
+                    if (!value || typeof value !== 'object' || seen.has(value)) return;
+                    seen.add(value);
+                    if (Array.isArray(value)) value.forEach((v,i)=>walk(v,String(i)));
+                    else Object.entries(value).forEach(([k,v])=>walk(v,k));
+                };
+                walk(row);
+                const all = [...preferred,...other];
+                return all.find(x => /cdn\.miracleparade\.com\/icons\//i.test(x.url))?.url || all[0]?.url || '';
             }
             async function resolveMiracleParadeImage(name, group='creatures') {
                 const key = `${group}:${ppNorm(name)}`;
@@ -5530,7 +5500,13 @@
                     if (!ppIconGroupCache[group]) {
                         ppIconGroupCache[group] = fetch(`${PP_MP_API}/icons?group=${encodeURIComponent(group)}&lang=eng`)
                             .then(response => { if (!response.ok) throw new Error(`Icon API returned ${response.status}`); return response.json(); })
-                            .then(payload => Array.isArray(payload) ? payload : (payload.icons || payload.items || payload.data || payload.results || payload.entries || []));
+                            .then(payload => {
+                            if (Array.isArray(payload)) return payload;
+                            const direct = payload?.icons || payload?.items || payload?.data || payload?.results || payload?.entries || payload?.rows;
+                            if (Array.isArray(direct)) return direct;
+                            if (direct && typeof direct === 'object') return Object.values(direct);
+                            return payload && typeof payload === 'object' ? Object.values(payload).flatMap(v => Array.isArray(v) ? v : []) : [];
+                        });
                     }
                     const rows = await ppIconGroupCache[group];
                     const target = ppNorm(name);
@@ -5557,6 +5533,15 @@
                 }
                 return '';
             }
+            function ppImageGroupsForIngredient(item) {
+                const category = String(item?.category || '').toLowerCase();
+                const name = String(item?.name || '').toLowerCase();
+                if (isAquariumCreature(item) || ['fish','seafood','insect','insects','bug','bugs','creature','creatures'].includes(category)) return ['creatures','items'];
+                if (['crop','crops','fruit','vegetable','grain','seed','tree','flower'].includes(category)) return category === 'flower' ? ['crops','forage','items'] : ['crops','forage','items'];
+                if (['mushroom','forage','foraged vegetable'].includes(category)) return ['forage','crops','items'];
+                if (/insect|bug|butterfly|beetle|moth|dragonfly/.test(name)) return ['creatures','items'];
+                return ['items','forage','crops','creatures'];
+            }
             function createIngredientImage(item) {
                 const wrapper = document.createElement('div');
                 const img = document.createElement('img');
@@ -5564,42 +5549,41 @@
                 img.alt = item.name;
                 img.loading = 'lazy';
                 img.style.cssText = 'width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:transparent;border-radius:10px';
-                let settled = false;
-                const fallback = () => {
-                    if (settled) return;
-                    settled = true;
+                let finished = false;
+                let triedApi = false;
+                const showFallback = () => {
+                    if (finished) return;
+                    finished = true;
                     wrapper.innerHTML = '';
                     wrapper.appendChild(createImagePlaceholder());
                 };
-                const useUrl = url => {
-                    if (!url) return false;
-                    img.onerror = fallback;
+                const applyUrl = url => {
+                    if (!url || finished) return false;
+                    img.onerror = async () => {
+                        if (finished) return;
+                        if (!triedApi) {
+                            triedApi = true;
+                            const apiUrl = await ppFirstImage(item.name, ppImageGroupsForIngredient(item));
+                            if (apiUrl && apiUrl !== url) { applyUrl(apiUrl); return; }
+                        }
+                        const fallbackUrl = catalogImageUrl(item.name, ['crop','crops','fruit','flower','mushroom','vegetable','grain','seed'].includes(String(item.category||'').toLowerCase()) ? 'crop' : 'creature');
+                        if (img.src !== fallbackUrl) {
+                            img.onerror = showFallback;
+                            img.src = fallbackUrl;
+                        } else showFallback();
+                    };
                     img.src = url;
                     return true;
                 };
                 wrapper.appendChild(img);
-                if (item.image) {
-                    useUrl(item.image);
-                    img.onerror = async () => {
-                        const groups = ['fish','seafood'].includes(String(item.category || '').toLowerCase()) || isAquariumCreature(item)
-                            ? ['creatures'] : (String(item.category || '').toLowerCase() === 'flower' ? ['crops','forage'] : ['crops','forage','items','creatures']);
-                        const url = await ppFirstImage(item.name, groups);
-                        if (!useUrl(url)) {
-                            img.onerror = () => {
-                                if (settled) return;
-                                img.src = catalogImageUrl(item.name, ['crop','fruit','flower','mushroom'].includes(String(item.category||'').toLowerCase()) ? 'crop' : 'creature');
-                                img.onerror = fallback;
-                            };
-                            img.onerror();
-                        }
-                    };
-                } else {
-                    const groups = ['fish','seafood'].includes(String(item.category || '').toLowerCase()) || isAquariumCreature(item)
-                        ? ['creatures'] : (String(item.category || '').toLowerCase() === 'flower' ? ['crops','forage'] : ['crops','forage','items','creatures']);
-                    ppFirstImage(item.name, groups).then(url => {
-                        if (!useUrl(url)) {
-                            img.src = catalogImageUrl(item.name, ['crop','fruit','flower','mushroom'].includes(String(item.category||'').toLowerCase()) ? 'crop' : 'creature');
-                            img.onerror = fallback;
+                if (item.image) applyUrl(item.image);
+                else {
+                    triedApi = true;
+                    ppFirstImage(item.name, ppImageGroupsForIngredient(item)).then(url => {
+                        if (!applyUrl(url)) {
+                            const fallbackUrl = catalogImageUrl(item.name, ['crop','crops','fruit','flower','mushroom','vegetable','grain','seed'].includes(String(item.category||'').toLowerCase()) ? 'crop' : 'creature');
+                            img.onerror = showFallback;
+                            img.src = fallbackUrl;
                         }
                     });
                 }
@@ -6715,7 +6699,7 @@
 const PP_MANUAL_REFERENCE_OVERRIDES = {
     ingredients: {
         // Add verified values here. Images from: https://miracleparade.com/developers/icons
-        'Arapaima': {starPrices: {1: 153,2: 168}},
+        'Arapaima': {category:'fish', rarity:'Gold', hasStarVariants:true, starPrices: {1: 153, 2: 168}},
         'Bamboo Shoot': {price: 2},
         'Bay Salmon': {image: 'https://cdn.miracleparade.com/icons/full/41270_Cre_3fish_guiyu_b.png'},
         'Black Carp': {image: 'https://cdn.miracleparade.com/icons/full/41012_Cre_3fish_qingyu_b.png'},
@@ -6805,6 +6789,7 @@ function ppApplyManualReferenceOverrides() {
         if (typeof data.image === 'string' && data.image.trim()) item.image = data.image.trim();
         if (data.category) item.category = data.category;
         if (data.rarity) item.rarity = data.rarity;
+        if (data.hasStarVariants === true) item.hasStarVariants = true;
         if (data.starPrices && typeof data.starPrices === 'object') {
             item.starPrices = item.starPrices || {1:null,2:null,3:null};
             [1,2,3].forEach(n => {
@@ -6816,6 +6801,8 @@ function ppApplyManualReferenceOverrides() {
     Object.entries(PP_MANUAL_REFERENCE_OVERRIDES.dishes || {}).forEach(([name, data]) => {
         const dish = (cookingDishes || []).find(x => ppNorm(x.name) === ppNorm(name));
         if (!dish || !data) return;
+        // Preserve verified artwork overrides on the actual dish record; the renderer reads dish.image.
+        if (typeof data.image === 'string' && data.image.trim()) dish.image = data.image.trim();
         if (data.basePrice !== undefined && data.basePrice !== null && Number.isFinite(Number(data.basePrice))) dish.basePrice = Number(data.basePrice);
         if (data.strength !== undefined && Number.isFinite(Number(data.strength))) {
             dish.manualStrength = Number(data.strength);
