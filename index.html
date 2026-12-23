@@ -914,7 +914,7 @@
                 ========================================== -->
                 <div class="card daily-tasks-card">
                     <h2>📅 Daily Tasks</h2>
-                    <!-- <p class="subtitle">Daily tasks automatically reset at 3:00 AM PST.</p> -->
+                    <!-- Daily tasks automatically reset daily at 3:00 PM Pacific Time. -->
                     <p class="counter" id="daily-counter">0/0 completed</p>
                     <input id="daily-search" type="search" placeholder="Search all tasks" aria-label="Search all tasks" oninput="renderDailyTasks()">
                     <hr style="border: 1px solid var(--border); border-radius: 5px;">
@@ -1334,7 +1334,7 @@
             function initializeDailyTasks() {
                 loadDailyState();
 
-                // Check whether the current 3 AM cycle requires a reset.
+                // Check whether the current 3 PM Pacific cycle requires a reset.
                 checkDailyReset();
                 renderDailyTasks();
             }
@@ -1928,29 +1928,13 @@
             // ==========================================
             const COOKING_STORAGE_KEY = 'petitPlanetCookingDishes';
             let cookingDishes = [];
+            let ppCookingDatabaseLoaded = false;
             let selectedCookingDishId = null;
 
             // ==========================================
             // STARTER DISH DATABASE
             // ==========================================
-            const starterDishes = [
-                {name:'Steamed Seafood',referenceProfit:null},
-                {name:'Aromatic Fruit Tea',referenceProfit:null},
-                {name:'Sizzling Mixed Fruit Skewers',referenceProfit:null},
-                {name:'Tomato Potato Cakes',referenceProfit:null},
-                {name:'Dazzling Juice',referenceProfit:null,investigating:true},
-                {name:'Carrot & Meat Stew',referenceProfit:null,investigating:true},
-                {name:'Vibrant Veggie Juice',referenceProfit:null,investigating:true},
-                {name:'Grilled Fish & Veggies',referenceProfit:null,investigating:true},
-                {name:'Caterpillar Fungus Herbal Remedy',referenceProfit:null,investigating:true},
-                {name:'Seafood Clay Pot Rice',referenceProfit:null,investigating:true},
-                {name:'Fruity Seafood Laksa',referenceProfit:null,investigating:true},
-                {name:'Simmered Fish and Bamboo Soup',referenceProfit:null,investigating:true},
-                {name:'Pineapple Fish Skewers',referenceProfit:null,investigating:true},
-                {name:'Campfire-Grilled Fish',referenceProfit:null,investigating:true},
-                {name:'Seaside Skewers',referenceProfit:null,investigating:true},
-                {name:'Rare Crab & Spring Bamboo Broth',referenceProfit:null,investigating:true}
-            ];
+            
 
             // Verified recipe reference data (Petit Planet Guide · Wiki, checked 15 Dec 2026).
             // Ingredients are reference slots, not forced ingredient selections: generic slots such as
@@ -2128,16 +2112,8 @@
                         }));
                         saveCookingDishes();
                     } else {
-                        cookingDishes = starterDishes.map(dish => ({
-                            id: createId(),
-                            name: dish.name,
-                            sellingPrice: null,
-                            referenceProfit: dish.referenceProfit,
-                            investigating: dish.investigating || false,
-                            discovered: false,
-                            ingredients: [],
-                            notes: ''
-                        }));
+                        // A fresh install starts empty; the maintained recipe catalog is added below.
+                        cookingDishes = [];
                         saveCookingDishes();
                     }
                 } catch(error) {
@@ -2970,105 +2946,7 @@
             /* ==========================================
                COMPANION ENHANCEMENTS — SAFE MIGRATION
             ========================================== */
-            const TASK_GROUPS = {
-                "immediate": [
-                    "Claim First Daily Footprint",
-                    "Buy 1st Star Anchor - Loomix Mart",
-                    "Buy 2nd Star Anchor - Loomix Mart", 
-                    "Buy 3rd Star Anchor - Loomix Mart",
-                    "Starsea Voyage - Visit 1 New Planet",
-                    "Snowfall Daily Footprint (1)", 
-                    "Snowfall Daily Footprint (2)", 
-                    "Snowfall Daily Footprint (3)", 
-                    "Snowfall Daily Footprint (4)", 
-                    "Cooking - Max Daily Limit",  
-                    "Deliver StarDash Order (1)", 
-                    "Deliver StarDash Order (2)", 
-                    "Deliver StarDash Order (3)", 
-                    "Collect Drifting Star - Beach", 
-                    "Collect Shooting Star (1)", 
-                    "Collect Shooting Star (2)", 
-                    "Collect Shooting Star (3)", 
-                    "Collect Starry Surprise Balloon (1)",
-                    "Collect Starry Surprise Balloon (2)",
-                    "Collect Starry Surprise Balloon (3)",
-                    "Find and Break All Rocks",
-                    "Manage Farm and Crops", 
-                    "Water Plants - Max 10 Pairs (Crossbreeding)", 
-                    "Daily Login Rewards",
-                    "Galactic Bazaar - Claim Free Ticket", 
-                    "Galactic Bazaar - Daily Quest (1)", 
-                    "Galactic Bazaar - Daily Quest (2)", 
-                    "Galactic Bazaar - Earn 80 Daily Jellies", 
-                ], 
-                "high": [
-                    "Complete Memo Tasks / Neighbor Requests", 
-                    "Chat with Yunguo", 
-                    "Give Yunguo a gift", 
-                    "Eat meal with Yunguo",
-                    "Have Yunguo follow you",
-                    "Send Msafiri on an Expedition", 
-                    "Chat with Msafiri", 
-                    "Give Msafiri a gift",  
-                    "Eat meal with Msafiri",
-                    "Play Lucky Lodes with Rebella (1)", 
-                    "Play Lucky Lodes with Rebella (2)", 
-                    "Play Lucky Lodes with Rebella (3)", 
-                    "Chat with Rebella", 
-                    "Give Rebella a gift", 
-                    "Eat meal with Rebella",
-                    "Plushie Exchange with Medowlyn", 
-                    "Chat with Medowlyn", 
-                    "Give Medowlyn a gift",  
-                    "Eat meal with Medowlyn",  
-                    "Buy Hat from Dorjelang", 
-                    "Chat with Dorjelang", 
-                    "Give Dorjelang a gift",  
-                    "Eat meal with Dorjelang",
-                    "Chat with Heyu", 
-                    "Give Heyu a gift",  
-                    "Eat meal with Heyu",
-                    "Collect Tree Inspo Card (1)", 
-                    "Collect Tree Inspo Card (2)",  
-                    "Collect Tree Inspo Card (3)",  
-                    "Collect Tree Inspo Card (3)",  
-                    "Answer Mors Trivia Question", 
-                    "Buy Hexia Inspo Gift Box I",
-                    "Buy Hexia Inspo Gift Box II",
-                    "Buy Hexia Inspo Gift Box III",
-                    "Buy Taffeh Inspo Gift Box I",
-                    "Buy Taffeh Inspo Gift Box II",
-                    "Buy Taffeh Inspo Gift Box III",
-                    "Sell Crops at Greenmarket"
-                ], 
-                "medium": [
-                    "Check Glenn's Goods", 
-                    "Chop Remaining Trees", 
-                    "Refill Visitor Gifts", 
-                    "Refill Trading Post", 
-                    "Write Star Note (1)", 
-                    "Write Star Note (2)", 
-                    "Write Star Note (3)"
-                ], 
-                "low": [
-                    "Visit Friends / Acquaintances - Strengthen Friendships, Water Flowers, Like & Comment",
-                    "Check for New Dishes to Cook",
-                    "Check for New Crafting Items",
-                    "Check for New Vignettes - Craft & Buy Items",
-                    "Visit Other Planets - Buy Daily Item (1), Like & Comment", 
-                    "Visit Other Planets - Buy Daily Item (2), Like & Comment", 
-                    "Visit Other Planets - Buy Daily Item (3), Like & Comment", 
-                    "Visit Other Planets - Buy Daily Item (4), Like & Comment", 
-                    "Visit Other Planets - Buy Daily Item (5), Like & Comment", 
-                    "Post on MiniCorner",
-                ], 
-                "weekend": [
-                    "Starsea Voyage - Use Saved Star Anchors", 
-                    // "Invite Neighbor for Saturday Meal", 
-                    // "Invite Neighbor for Sunday Meal", 
-                    "Read Star Notes"
-                ]
-            };
+            const TASK_GROUPS = { immediate: [], high: [], medium: [], low: [], weekend: [] };
             const MUSEUM_DATA = {
                 "Insectorium":{
                     "Waterside":["Banded Skimmer","Blue Dasher","Blue Riverdamselfly","Butterfly Dragonfly","Common Flangetail","Crimson Marsh Glider","Scarlet Skimmer","Wandering Glider","White-Tailed Skimmer"],
@@ -3106,35 +2984,24 @@
                 low: '☁️ Low Priority',
                 weekend: '🗓️ Weekend Tasks'
             };
-            const TASK_BLUEPRINT = Object.entries(TASK_GROUPS).flatMap(([group,tasks]) => tasks.map(text => ({group,text})));
-            function loadTaskDefaults() {
+function loadTaskDefaults() {
                 let saved = null;
                 try { saved = JSON.parse(localStorage.getItem(DEFAULTS_KEY) || 'null'); } catch(e) {}
                 const groups = {};
+                // The current source code is authoritative for built-in task names and ordering.
+                // Preserve only explicitly custom defaults from the saved configuration.
                 Object.entries(TASK_GROUPS).forEach(([group, defaults]) => {
-                    const stored = saved?.groups?.[group];
-                    groups[group] = Array.isArray(stored)
-                        ? stored.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim())
-                        : [...defaults];
+                    groups[group] = [...new Set(defaults.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim()))];
                 });
                 groups.customDefaults = Array.isArray(saved?.groups?.customDefaults)
-                    ? saved.groups.customDefaults.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim())
+                    ? [...new Set(saved.groups.customDefaults.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim()))]
                     : [];
-                Object.keys(groups).forEach(group => {
-                    groups[group] = groups[group].filter(value => !/^Fertilizer - (Morning|Afternoon|Evening)$/i.test(value));
-                });
-                // Migrate legacy custom defaults without reintroducing removed built-in tasks.
-                if (saved && Array.isArray(saved.daily)) {
-                    const known = new Set(Object.values(groups).flat().map(value => value.toLowerCase()));
-                    const builtIn = new Set(TASK_BLUEPRINT.map(task => task.text.toLowerCase()));
-                    saved.daily.forEach(value => {
-                        if (typeof value === 'string' && value.trim() && !known.has(value.trim().toLowerCase()) && !builtIn.has(value.trim().toLowerCase())) {
-                            groups.customDefaults.push(value.trim());
-                            known.add(value.trim().toLowerCase());
-                        }
-                    });
-                }
+                groups.customDefaults = groups.customDefaults.filter(value =>
+                    !Object.values(groups).flat().some(item => item.toLowerCase() === value.toLowerCase())
+                );
                 taskDefaults = { daily: Object.values(groups).flat(), groups };
+                // Persist the new blueprint so future launches use the same current list.
+                saveTaskDefaults();
             }
             function saveTaskDefaults() {
                 try { localStorage.setItem(DEFAULTS_KEY, JSON.stringify({daily:taskDefaults.daily,groups:taskDefaults.groups})); }
@@ -3179,31 +3046,86 @@
                 } catch (e) {}
                 saveState();
             }
+            // Use the IANA Pacific timezone so the reset follows PST/PDT automatically.
+            function getPacificDateTimeParts(date = new Date()) {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'America/Los_Angeles',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hourCycle: 'h23'
+                }).formatToParts(date);
+                const values = {};
+                parts.forEach(part => {
+                    if (part.type !== 'literal') values[part.type] = part.value;
+                });
+                return values;
+            }
+
+            // The daily cycle begins at 3:00 PM Pacific, not at midnight.
+            function getDailyCycleDate(date = new Date()) {
+                const pacific = getPacificDateTimeParts(date);
+                const cycleDate = new Date(Date.UTC(
+                    Number(pacific.year),
+                    Number(pacific.month) - 1,
+                    Number(pacific.day)
+                ));
+                if (Number(pacific.hour) < 15) cycleDate.setUTCDate(cycleDate.getUTCDate() - 1);
+                return `${cycleDate.getUTCFullYear()}-${String(cycleDate.getUTCMonth() + 1).padStart(2, '0')}-${String(cycleDate.getUTCDate()).padStart(2, '0')}`;
+            }
+
             function checkDailyReset() {
                 const currentCycle = getDailyCycleDate();
                 let resetData = {};
-                try { resetData = JSON.parse(localStorage.getItem(RESET_KEY)||'{}'); } catch(e) {}
+                try { resetData = JSON.parse(localStorage.getItem(RESET_KEY) || '{}'); } catch (e) {}
 
+                let didReset = false;
                 if (resetData.dailyCycle !== currentCycle) {
-                    state.daily.forEach(task=>{ if ((task.group||'daily') !== 'weekend' && (task.group||'daily') !== 'occasional') task.completed=false; });
+                    state.daily.forEach(task => {
+                        const group = task.group || 'daily';
+                        if (group !== 'weekend' && group !== 'occasional') {
+                            task.completed = false;
+                            if (/^Fertilizer - (Morning|Afternoon|Evening)$/i.test(String(task.text || '').trim())) {
+                                task.completedAt = null;
+                            }
+                        }
+                    });
                     resetData.dailyCycle = currentCycle;
+                    didReset = true;
                 }
 
-                // The weekend group resets at 3:00 PM Pacific each Monday.
+                // Weekend tasks reset on Monday at 3:00 PM Pacific.
                 const pacific = getPacificDateTimeParts();
-                const pacificToday = new Date(Date.UTC(Number(pacific.year), Number(pacific.month)-1, Number(pacific.day)));
+                const pacificToday = new Date(Date.UTC(
+                    Number(pacific.year),
+                    Number(pacific.month) - 1,
+                    Number(pacific.day)
+                ));
                 const weekday = pacificToday.getUTCDay(); // Sunday=0, Monday=1
                 const monday = new Date(pacificToday);
                 monday.setUTCDate(monday.getUTCDate() - ((weekday + 6) % 7));
-                const mondayKey = `${monday.getUTCFullYear()}-${String(monday.getUTCMonth()+1).padStart(2,'0')}-${String(monday.getUTCDate()).padStart(2,'0')}`;
+                if (weekday === 1 && Number(pacific.hour) < 15) {
+                    monday.setUTCDate(monday.getUTCDate() - 7);
+                }
+                const mondayKey = `${monday.getUTCFullYear()}-${String(monday.getUTCMonth() + 1).padStart(2, '0')}-${String(monday.getUTCDate()).padStart(2, '0')}`;
                 const mondayResetHasPassed = weekday !== 1 || Number(pacific.hour) >= 15;
                 if (mondayResetHasPassed && resetData.weekCycle3pm !== mondayKey) {
-                    state.daily.forEach(task=>{ if (task.group === 'weekend') task.completed=false; });
+                    state.daily.forEach(task => {
+                        if (task.group === 'weekend') task.completed = false;
+                    });
                     resetData.weekCycle3pm = mondayKey;
+                    didReset = true;
                 }
-                try { localStorage.setItem(RESET_KEY,JSON.stringify(resetData)); } catch(e) {}
-                saveState();
-                renderDailyTasks();
+
+                if (didReset) {
+                    try { localStorage.setItem(RESET_KEY, JSON.stringify(resetData)); } catch (e) {}
+                    saveState();
+                    renderDailyTasks();
+                }
+                return didReset;
             }
             function renderDailyTasks() {
                 const list=document.getElementById('daily-list'); const counter=document.getElementById('daily-counter');
@@ -3216,9 +3138,9 @@
                     const groupDone=tasks.filter(t=>t.completed).length;
                     const h=document.createElement('h3'); h.textContent=`${TASK_LABELS[group]||'✏️ Custom Tasks'} — ${groupDone}/${tasks.length}`; section.appendChild(h);
                     if (['immediate','high','medium','low'].includes(group)) {
-                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Tasks automatically reset at 3:00 AM PST.'; section.appendChild(resetNote);
+                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Tasks automatically reset daily at 3:00 PM Pacific Time.'; section.appendChild(resetNote);
                     } else if (group==='weekend') {
-                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Weekend tasks automatically reset Monday at 3:00 PM PST.'; section.appendChild(resetNote);
+                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Weekend tasks automatically reset Monday at 3:00 PM Pacific Time.'; section.appendChild(resetNote);
                     }
                     tasks.forEach(task=>{
                         const item=document.createElement('div'); item.className='task-item'+(task.completed?' completed':'');
@@ -3396,6 +3318,12 @@
                 saveIngredients();
             }
             function loadCookingDishes(){
+                // Load saved recipes exactly once before merging the maintained catalog.
+                // This preserves player-entered prices, proficiency, ingredients, notes and images.
+                if (!ppCookingDatabaseLoaded) {
+                    loadCookingDishesBase();
+                    ppCookingDatabaseLoaded = true;
+                }
                 const existing = new Map(cookingDishes.map(d => [d.name.trim().toLowerCase(), d]));
                 USER_SUPPLIED_RECIPE_NAMES.forEach(name => {
                     const key = name.trim().toLowerCase();
@@ -3740,12 +3668,12 @@
                     if (['immediate','high','medium','low'].includes(group)) {
                         const note = document.createElement('p');
                         note.className = 'task-reset-note';
-                        note.textContent = 'Tasks automatically reset at 3:00 AM PST.';
+                        note.textContent = 'Tasks automatically reset daily at 3:00 PM Pacific Time.';
                         section.appendChild(note);
                     } else if (group === 'weekend') {
                         const note = document.createElement('p');
                         note.className = 'task-reset-note';
-                        note.textContent = 'Weekend tasks automatically reset Monday at 3:00 PM PST.';
+                        note.textContent = 'Weekend tasks automatically reset Monday at 3:00 PM Pacific Time.';
                         section.appendChild(note);
                     }
 
@@ -4869,9 +4797,11 @@
             }
 
             function ppReadName(record) {
-                const name = record?.name ?? record?.title ?? record?.label ?? record?.displayName;
+                const name = record?.name ?? record?.title ?? record?.label ?? record?.displayName ??
+                    record?.display_name ?? record?.english_name ?? record?.englishName ??
+                    record?.name_en ?? record?.title_en ?? record?.names?.eng ?? record?.names?.en;
                 if (typeof name === 'string') return name;
-                if (name && typeof name === 'object') return name.eng || name.en || Object.values(name)[0] || '';
+                if (name && typeof name === 'object') return name.eng || name.en || name.english || Object.values(name)[0] || '';
                 return '';
             }
             function ppReadSellPrice(record) {
@@ -6397,119 +6327,72 @@ loadCookingDishes = function(...args) {
     return result;
 };
 
-/* The requested task order and complete task names. Existing completion is migrated by task name. */
+/* Current daily-task blueprint. Existing completion is retained for unchanged task names. */
 TASK_GROUPS.immediate = [
-    'Claim First Daily Footprint',
-    'Buy 1st Star Anchor - Loomix Mart',
-    'Buy 2nd Star Anchor - Loomix Mart',
-    'Buy 3rd Star Anchor - Loomix Mart',
-    'Starsea Voyage - Visit 1 New Planet',
-    'Snowfall Daily Footprint (1)',
-    'Snowfall Daily Footprint (2)',
-    'Snowfall Daily Footprint (3)',
-    'Snowfall Daily Footprint (4)',
+    'Claim your first Daily Footprint',
+    'Purchase Star Anchor #1 from Loomix Mart',
+    'Purchase Star Anchor #2 from Loomix Mart',
+    'Purchase Star Anchor #3 from Loomix Mart',
+    'Visit one new planet on a Starsea Voyage',
+    'Complete Snowfall Daily Footprint (1)',
+    'Complete Snowfall Daily Footprint (2)',
+    'Complete Snowfall Daily Footprint (3)',
+    'Complete Snowfall Daily Footprint (4)',
+    'Reach the daily cooking limit',
     'Deliver StarDash Order (1)',
     'Deliver StarDash Order (2)',
     'Deliver StarDash Order (3)',
-    'Collect Drifting Star - Beach',
+    'Collect the Drifting Star on the beach',
     'Collect Shooting Star (1)',
     'Collect Shooting Star (2)',
     'Collect Shooting Star (3)',
-    'Find Starry Surprise Bells (1)',
-    'Find Starry Surprise Bells (2)',
-    'Find Starry Surprise Bells (3)',
-    'Find and Break All Rocks',
-    'Catch Golden Fish - River',
-    'Catch Golden Fish - Sea',
-    'Collect 10 Mushrooms',
-    'Miracle Dish - Baked Rice Pudding (Wheat Cake alternative but miss out on buff)',
-    'Miracle Dish - Steamed Seafood',
-    'Miracle Dish - Veggie Stir-Fry (Bamboo Shoot only)',
-    'Miracle Dish - Catch of the Day Soup',
-    'Miracle Dish - Sizzling Mixed Fruit Skewers',
-    'Miracle Dish - Blissful Floral & Fruit Tea',
-    'Miracle Dish - Seafood Combo Noodle Soup (Veggie Soba alternative but veggies better used elsewhere)',
-    'Miracle Dish - Tomato Potato Cakes (not recommended to grind)',
-    'Cooking - Max Daily Limit',
-    'Manage Farm and Crops',
-    'Water Plants - Max 10 Pairs (Crossbreeding)',
-    'Daily Login Rewards',
-    'Galactic Bazaar - Claim Free Ticket',
-    'Galactic Bazaar - Daily Quest (1)',
-    'Galactic Bazaar - Daily Quest (2)',
-    'Galactic Bazaar - Earn 80 Daily Jellies'
+    'Collect Starry Surprise Balloon (1)',
+    'Collect Starry Surprise Balloon (2)',
+    'Collect Starry Surprise Balloon (3)',
+    'Find and break all rocks',
+    'Manage the farm and crops',
+    'Water up to 10 plant pairs for crossbreeding',
+    'Claim daily login rewards',
+    'Claim the free Galactic Bazaar ticket',
+    'Complete Galactic Bazaar Daily Quest (1)',
+    'Complete Galactic Bazaar Daily Quest (2)',
+    'Earn 80 Daily Jellies in the Galactic Bazaar'
 ];
 TASK_GROUPS.high = [
-    'Complete Memo Tasks / Neighbor Requests',
-    'Chat with Yunguo',
-    'Give Yunguo a gift',
-    'Eat meal with Yunguo',
-    'Have Yunguo follow you',
-    'Send Msafiri on an Expedition',
-    'Chat with Msafiri',
-    'Give Msafiri a gift',
-    'Eat meal with Msafiri',
-    'Play Lucky Lodes with Rebella (1)',
-    'Play Lucky Lodes with Rebella (2)',
-    'Play Lucky Lodes with Rebella (3)',
-    'Chat with Rebella',
-    'Give Rebella a gift',
-    'Eat meal with Rebella',
-    'Plushie Exchange with Medowlyn',
-    'Chat with Medowlyn',
-    'Give Medowlyn a gift',
-    'Eat meal with Medowlyn',
-    'Buy Hat from Dorjelang',
-    'Chat with Dorjelang',
-    'Give Dorjelang a gift',
-    'Eat meal with Dorjelang',
-    'Chat with Heyu',
-    'Give Heyu a gift',
-    'Eat meal with Heyu',
-    'Collect Tree Inspo Card (1)',
-    'Collect Tree Inspo Card (2)',
-    'Collect Tree Inspo Card (3)',
-    'Answer Mors Trivia Question',
-    'Buy Hexia Inspo Gift Box I',
-    'Buy Hexia Inspo Gift Box II',
-    'Buy Hexia Inspo Gift Box III',
-    'Buy Taffeh Inspo Gift Box I',
-    'Buy Taffeh Inspo Gift Box II',
-    'Buy Taffeh Inspo Gift Box III',
-    'Sell Crops at Greenmarket'
+    'Complete Memo Tasks and Neighbor Requests',
+    'Chat with Yunguo', 'Give Yunguo a gift', 'Share a meal with Yunguo', 'Have Yunguo follow you',
+    'Send Msafiri on an Expedition', 'Chat with Msafiri', 'Give Msafiri a gift', 'Share a meal with Msafiri',
+    'Play Lucky Lodes with Rebella (1)', 'Play Lucky Lodes with Rebella (2)', 'Play Lucky Lodes with Rebella (3)',
+    'Chat with Rebella', 'Give Rebella a gift', 'Share a meal with Rebella',
+    'Exchange plushies with Medowlyn', 'Chat with Medowlyn', 'Give Medowlyn a gift', 'Share a meal with Medowlyn',
+    'Buy a hat from Dorjelang', 'Chat with Dorjelang', 'Give Dorjelang a gift', 'Share a meal with Dorjelang',
+    'Chat with Heyu', 'Give Heyu a gift', 'Share a meal with Heyu',
+    'Collect Tree Inspo Card (1)', 'Collect Tree Inspo Card (2)', 'Collect Tree Inspo Card (3)',
+    'Answer Mors Trivia',
+    'Buy Hexia Inspo Gift Box I', 'Buy Hexia Inspo Gift Box II', 'Buy Hexia Inspo Gift Box III',
+    'Buy Taffeh Inspo Gift Box I', 'Buy Taffeh Inspo Gift Box II', 'Buy Taffeh Inspo Gift Box III',
+    'Sell crops at the Greenmarket'
 ];
 TASK_GROUPS.medium = [
-    "Check Glenn's Goods", 
-    'Chop Remaining Trees', 
-    'Refill Visitor Gifts',
-    'Refill Trading Post', 
-    'Write Star Note (1)', 
-    'Write Star Note (2)', 
-    'Write Star Note (3)'
+    "Check Glenn's Goods", 'Chop the remaining trees', 'Refill Visitor Gifts', 'Refill the Trading Post',
+    'Write Star Note (1)', 'Write Star Note (2)', 'Write Star Note (3)'
 ];
 TASK_GROUPS.low = [
-    'Visit Friends / Acquaintances - Strengthen Friendships, Water Flowers, Like & Comment',
-    'Check for New Dishes to Cook', 
-    'Check for New Crafting Items',
-    'Check for New Vignettes - Craft & Buy Items',
-    'Visit Other Planets - Buy Daily Item (1), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (2), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (3), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (4), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (5), Like & Comment',
+    'Visit friends and acquaintances: strengthen friendships, water flowers, like and comment',
+    'Check for newly available dishes to cook',
+    'Check for newly available crafting items',
+    'Check for new vignettes and craft or buy their items',
+    'Visit other planets and buy the daily item (1), like and comment',
+    'Visit other planets and buy the daily item (2), like and comment',
+    'Visit other planets and buy the daily item (3), like and comment',
+    'Visit other planets and buy the daily item (4), like and comment',
+    'Visit other planets and buy the daily item (5), like and comment',
     'Post on MiniCorner'
 ];
 TASK_GROUPS.weekend = [
-    'Starsea Voyage - Use Saved Star Anchors',
-    // 'Invite Neighbor for Saturday Meal',
-    // 'Invite Neighbor for Sunday Meal',
+    'Use saved Star Anchors on a Starsea Voyage',
     'Read Star Notes'
 ];
-/* Force one migration to the newly requested defaults; matching task completion is preserved. */
-if (localStorage.getItem('pp_task_defaults_layout_v3') !== '1') {
-    localStorage.removeItem(DEFAULTS_KEY);
-    localStorage.setItem('pp_task_defaults_layout_v3', '1');
-}
 TASK_LABELS.immediate = '⚡ Do Immediately — Time-sensitive';
 TASK_LABELS.high = '⭐ High Priority';
 TASK_LABELS.medium = '🌿 Medium Priority';
@@ -7154,7 +7037,7 @@ if (typeof calculateCookingProfit === 'function') {
         const isAquatic=['fish','seafood','sea creature','sea creatures','aquatic','aquarium'].includes(category)||isAquariumCreature(item);
         const isForage=/forag|mushroom|wild/.test(category);
         const isCrop=/crop|fruit|grain|vegetable|seed|flower|plant/.test(category);
-        const groups=isInsectorium||isAquatic?['creatures']:
+        const groups=isInsectorium||isAquatic?['creatures','items']:
             isForage?['forage','crops','items','creatures']:
             isCrop?['crops','forage','items','creatures']:
             ['items','forage','crops','creatures'];
@@ -7287,6 +7170,10 @@ if (typeof calculateCookingProfit === 'function') {
             if(control)control.onchange=()=>{ppDishLimit=Number.MAX_SAFE_INTEGER;renderDishEncyclopedia();};
         });
         ppConfigureMarketCalculator();
+        // The catalogs and saved records are now loaded; render every connected section.
+        renderAllIngredients();
+        renderAllCookingDisplays();
+        renderFertilizerTracker();
     });
 })();
 </script>
