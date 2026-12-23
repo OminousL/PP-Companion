@@ -6561,7 +6561,6 @@ TASK_GROUPS.medium = [
     'Eat meal with Heyu'
 ];
 TASK_GROUPS.low = [
-    'Buy Loomix Curated Apparel: I',
     'Buy Hexia Inspo Gift Box I',
     'Buy Hexia Inspo Gift Box II',
     'Buy Hexia Inspo Gift Box III',
@@ -7345,6 +7344,19 @@ if (typeof calculateCookingProfit === 'function') {
     };
 
     document.addEventListener('DOMContentLoaded',()=>{
+        // Recovery-safe catalog bootstrap: an earlier initializer may stop on an
+        // unrelated task/ingredient error. Load the dish database independently
+        // here before any encyclopedia or calculator display is rendered.
+        try {
+            if (typeof loadCookingDishes === 'function') loadCookingDishes();
+        } catch (dishLoadError) {
+            console.error('Dish catalog bootstrap failed:', dishLoadError);
+        }
+        try {
+            if (typeof loadIngredients === 'function' && (!Array.isArray(ingredients) || ingredients.length === 0)) loadIngredients();
+        } catch (ingredientLoadError) {
+            console.error('Ingredient catalog bootstrap failed:', ingredientLoadError);
+        }
         let ingredientImagesChanged=false;
         let dishImagesChanged=false;
         (ingredients||[]).forEach(item=>{if(ppIsWikiImage(item.image)){item.image='';ingredientImagesChanged=true;}});
