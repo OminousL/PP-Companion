@@ -885,6 +885,12 @@
         .companion-editor-overlay{z-index:10000}
         @media(max-width:620px){.inventory-tools-row select,.dish-search-row select{flex:1 1 100%;width:100%}.inventory-add-row input[list]{flex:1 1 100%}.inventory-add-row select{flex:1 1 120px}.dish-add-compact{align-items:flex-start}.inventory-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-summary-grid .item-card{padding:8px 6px}.inventory-summary-grid .item-card p{font-size:.72rem}.inventory-summary-grid .item-card h2{font-size:1.15rem}}
 </style>
+<style id="cookable-calculator-list-style">
+.cookable-recipes-list{margin-top:8px}
+#cooking-inventory-result .cookable-recipe-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+#cooking-inventory-result .cookable-recipe-row strong{flex:1 1 180px}
+#cooking-inventory-result .cookable-recipe-row button{width:auto}
+</style>
 </head>
     <body>
         <div class="container">
@@ -914,7 +920,7 @@
                 ========================================== -->
                 <div class="card daily-tasks-card">
                     <h2>📅 Daily Tasks</h2>
-                    <!-- Daily tasks automatically reset daily at 3:00 PM Pacific Time. -->
+                    <!-- Daily tasks automatically reset daily at 3:00 AM Pacific Time. -->
                     <p class="counter" id="daily-counter">0/0 completed</p>
                     <input id="daily-search" type="search" placeholder="Search all tasks" aria-label="Search all tasks" oninput="renderDailyTasks()">
                     <hr style="border: 1px solid var(--border); border-radius: 5px;">
@@ -947,6 +953,7 @@
                     </div>
                     <hr style="border: 1px solid var(--border); border-radius: 5px;">
                     <div class="daily-task-actions" style="border: none; margin: 8px 0 0;">
+                        <button class="secondary" type="button" onclick="refreshAllCompanionData()" title="Reload saved tasks, inventory, ingredients, recipes and tracker displays without clearing progress">↻ Refresh Lists &amp; Data</button>
                         <button class="secondary" onclick="resetDaily()">Reset Progress</button>
                         <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
                     </div>
@@ -1334,9 +1341,50 @@
             function initializeDailyTasks() {
                 loadDailyState();
 
-                // Check whether the current 3 PM Pacific cycle requires a reset.
+                // Check whether the current 3 AM Pacific cycle requires a reset.
                 checkDailyReset();
                 renderDailyTasks();
+            }
+
+            // Re-read saved data and rebuild visible lists without clearing localStorage.
+            // This is useful after replacing the HTML file or when a tab has stale in-memory data.
+            function refreshAllCompanionData() {
+                const button = document.querySelector('button[onclick="refreshAllCompanionData()"]');
+                if (button) { button.disabled = true; button.textContent = '↻ Refreshing…'; }
+                try {
+                    // Tasks: reload saved completion/custom tasks and preserve reset markers.
+                    loadDailyState();
+                    checkDailyReset();
+                    renderDailyTasks();
+
+                    // Ingredients and cooking: rebuild maintained catalogs around saved player records.
+                    ingredients = [];
+                    loadIngredients();
+                    cookingDishes = [];
+                    ppCookingDatabaseLoaded = false;
+                    loadCookingDishes();
+                    if (typeof ensureStoreOnlyCosts === 'function') ensureStoreOnlyCosts();
+                    if (typeof ppApplyManualReferenceOverrides === 'function') ppApplyManualReferenceOverrides();
+                    renderAllIngredients();
+                    renderAllCookingDisplays();
+
+                    // Museum and other tracked lists: reload saved marks, then repaint the current view.
+                    if (typeof loadMuseumProgress === 'function') loadMuseumProgress();
+                    if (typeof renderMuseumTracker === 'function') renderMuseumTracker();
+                    if (typeof renderRedemptionReminder === 'function') renderRedemptionReminder();
+
+                    const status = document.getElementById('daily-counter');
+                    if (status) status.setAttribute('title', 'Lists refreshed from this browser’s saved data. Progress and inventory were not cleared.');
+                    if (button) button.textContent = '✓ Refreshed';
+                } catch (error) {
+                    console.error('Could not refresh companion data:', error);
+                    if (button) button.textContent = '↻ Refresh Lists & Data';
+                    alert('Refresh could not be completed. Your saved data was not intentionally cleared. Please check the browser console for details.');
+                } finally {
+                    window.setTimeout(() => {
+                        if (button) { button.disabled = false; button.textContent = '↻ Refresh Lists & Data'; }
+                    }, 1400);
+                }
             }
 
             /* ==========================================
@@ -1359,10 +1407,8 @@
                 checkDailyReset();
             });
 
-            // Check every 30 seconds while the website is open.
-            setInterval(() => {
-                checkDailyReset();
-            }, 30000);
+            // Check periodically while open; cycle guards ensure this never clears tasks repeatedly.
+            setInterval(() => { checkDailyReset(); }, 60000);
 
             // ==========================================
             // INGREDIENT DATABASE
@@ -1426,7 +1472,10 @@
                             }));
                         ingredients.forEach(item => {
                             const starValues = [1,2,3].map(n => item.starPrices?.[n]).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
-                            if (starValues.length) item.price = Math.round(starValues.reduce((a,b)=>a+b,0) / starValues.length);
+                            // Star-price averages are only a fallback; never replace a player's explicit price.
+                            if (starValues.length && !['Player edited','Manual reference'].includes(item.priceSource)) {
+                                item.price = Math.round(starValues.reduce((a,b)=>a+b,0) / starValues.length);
+                            }
                         });
                     } else {
                         // Do not seed outdated observed prices or partial early-game records.
@@ -2063,15 +2112,15 @@
                 'Seasonal Veggie BBQ Party': ['Potato [Rare] + Tomato [Rare] + Carrot [Rare] + Cucumber [Rare]','Oven','Rare','Banquet',null,100,'Quick Tilling II'],
                 'Tricolor Veggie Rice Bake': ['Grain [Rare] + Green Vegetable + Red Vegetable + Yellow Vegetable','Oven','Rare','Banquet',null,110,'Power Spread II']
             };
-            const RECIPE_ALIASES = {
-                'Country-Side Congee':'Country-Style Congee',
-                'Spicy Smash-atouille Rice':'Spicy Smashatouille Rice',
-                'Tomato & Bamboo Shoot Borscht':'Tomato & Bamboo Shoot Borscht',
-                'Dreamy Seabreeze Lobster Stew':'Seabreeze Lobster Stew',
-                'Baa-rilliant Cake':'Baa-rilliant Cake',
-                'Glistening Fruit Pie':'Glistening Fruit Pie',
-                'Net Fortune Braised Fish':'Net Fortune Braised Fish'
-            };
+            // const RECIPE_ALIASES = {
+            //     'Country-Side Congee':'Country-Style Congee',
+            //     'Spicy Smash-atouille Rice':'Spicy Smashatouille Rice',
+            //     'Tomato & Bamboo Shoot Borscht':'Tomato & Bamboo Shoot Borscht',
+            //     'Dreamy Seabreeze Lobster Stew':'Seabreeze Lobster Stew',
+            //     'Baa-rilliant Cake':'Baa-rilliant Cake',
+            //     'Glistening Fruit Pie':'Glistening Fruit Pie',
+            //     'Net Fortune Braised Fish':'Net Fortune Braised Fish'
+            // };
 
             // ==========================================
             // SAVE COOKING DATABASE
@@ -2780,7 +2829,7 @@
                             ? '🎉 PROFIT! Cooking earns more than selling ingredients separately.'
                             : profit < 0
                                 ? '⚠️ LOSS! Selling ingredients separately earns more.'
-                                : '⚖️ BREAK EVEN! Both options earn the same amount. Still consider selling due to Cooking Level bonuses.';
+                                : '⚖️ BREAK EVEN! Both options earn the same amount. Still consider selling due to leveling up and Cooking Level bonuses.';
                 }
             }
 
@@ -3018,6 +3067,36 @@ function loadTaskDefaults() {
                 const oldTasks = Array.isArray(parsed?.daily) ? parsed.daily : [];
                 const byName = new Map(oldTasks.filter(task => task && typeof task.text === 'string')
                     .map(task => [task.text.trim().toLowerCase(), task]));
+                // Preserve completion when a task was only renamed in the current blueprint.
+                const taskNameAliases = {
+                    'claim first daily footprint': 'Claim First Daily Footprint',
+                    'buy 1st star anchor from the loomix mart': 'Buy 1st Star Anchor - Loomix Mart',
+                    'buy 2nd star anchor from the loomix mart': 'Buy 2nd Star Anchor - Loomix Mart',
+                    'buy 3rd star anchors from the loomix mart': 'Buy 3rd Star Anchor - Loomix Mart',
+                    'starsea voyage - visit a new planet': 'Starsea Voyage - Visit 1 New Planet',
+                    'collect starry surprise balloon (1)': 'Find Starry Surprise Bells (1)',
+                    'collect starry surprise balloon (2)': 'Find Starry Surprise Bells (2)',
+                    'collect starry surprise balloon (3)': 'Find Starry Surprise Bells (3)',
+                    'cooking - max out daily limit': 'Cooking - Max Daily Limit',
+                    'collect drifting star from the beach': 'Collect Drifting Star - Beach',
+                    'manage your farm and crops': 'Manage Farm and Crops',
+                    'water plants (10 max for crossbreeding)': 'Water Plants - Max 10 Pairs (Crossbreeding)',
+                    'daily log in rewards': 'Daily Login Rewards',
+                    'galactic bazaar - earn daily jellies': 'Galactic Bazaar - Earn 80 Daily Jellies',
+                    'do memo tasks or neighbor requests': 'Complete Memo Tasks / Neighbor Requests',
+                    'play lucky lodes with rebella (1)': 'Lucky Lodes with Rebella (1)',
+                    'play lucky lodes with rebella (2)': 'Lucky Lodes with Rebella (2)',
+                    'play lucky lodes with rebella (3)': 'Lucky Lodes with Rebella (3)',
+                    'get inspo card from tree (1)': 'Collect Tree Inspo Card (1)',
+                    'get inspo card from tree (2)': 'Collect Tree Inspo Card (2)',
+                    'get inspo card from tree (3)': 'Collect Tree Inspo Card (3)',
+                    'buy a hat from dorjelang': 'Buy Hat from Dorjelang',
+                    "check out glenn's goods": "Check Glenn's Goods"
+                };
+                Object.entries(taskNameAliases).forEach(([oldName, currentName]) => {
+                    const oldTask = byName.get(oldName);
+                    if (oldTask && !byName.has(currentName.toLowerCase())) byName.set(currentName.toLowerCase(), oldTask);
+                });
                 const next = [];
                 Object.entries(taskDefaults.groups).forEach(([group, taskNames]) => {
                     taskNames.forEach(text => {
@@ -3065,7 +3144,7 @@ function loadTaskDefaults() {
                 return values;
             }
 
-            // The daily cycle begins at 3:00 PM Pacific, not at midnight.
+            // The daily cycle begins at 3:00 AM Pacific, not at midnight.
             function getDailyCycleDate(date = new Date()) {
                 const pacific = getPacificDateTimeParts(date);
                 const cycleDate = new Date(Date.UTC(
@@ -3073,55 +3152,74 @@ function loadTaskDefaults() {
                     Number(pacific.month) - 1,
                     Number(pacific.day)
                 ));
-                if (Number(pacific.hour) < 15) cycleDate.setUTCDate(cycleDate.getUTCDate() - 1);
+                if (Number(pacific.hour) < 3) cycleDate.setUTCDate(cycleDate.getUTCDate() - 1);
                 return `${cycleDate.getUTCFullYear()}-${String(cycleDate.getUTCMonth() + 1).padStart(2, '0')}-${String(cycleDate.getUTCDate()).padStart(2, '0')}`;
             }
 
+            // Reset once per Pacific daily cycle. If an older installation has no marker,
+            // initialize the marker without clearing its existing task completion state.
+            let ppDailyResetCycleSeen = null;
+            let ppWeekendResetCycleSeen = null;
             function checkDailyReset() {
                 const currentCycle = getDailyCycleDate();
-                let resetData = {};
-                try { resetData = JSON.parse(localStorage.getItem(RESET_KEY) || '{}'); } catch (e) {}
-
-                let didReset = false;
-                if (resetData.dailyCycle !== currentCycle) {
-                    state.daily.forEach(task => {
-                        const group = task.group || 'daily';
-                        if (group !== 'weekend' && group !== 'occasional') {
-                            task.completed = false;
-                            if (/^Fertilizer - (Morning|Afternoon|Evening)$/i.test(String(task.text || '').trim())) {
-                                task.completedAt = null;
-                            }
-                        }
-                    });
-                    resetData.dailyCycle = currentCycle;
-                    didReset = true;
-                }
-
-                // Weekend tasks reset on Monday at 3:00 PM Pacific.
                 const pacific = getPacificDateTimeParts();
+                let resetData = {};
+                try { resetData = JSON.parse(localStorage.getItem(RESET_KEY) || '{}') || {}; } catch (e) {}
+
                 const pacificToday = new Date(Date.UTC(
-                    Number(pacific.year),
-                    Number(pacific.month) - 1,
-                    Number(pacific.day)
+                    Number(pacific.year), Number(pacific.month) - 1, Number(pacific.day)
                 ));
                 const weekday = pacificToday.getUTCDay(); // Sunday=0, Monday=1
                 const monday = new Date(pacificToday);
                 monday.setUTCDate(monday.getUTCDate() - ((weekday + 6) % 7));
-                if (weekday === 1 && Number(pacific.hour) < 15) {
-                    monday.setUTCDate(monday.getUTCDate() - 7);
-                }
+                if (weekday === 1 && Number(pacific.hour) < 3) monday.setUTCDate(monday.getUTCDate() - 7);
                 const mondayKey = `${monday.getUTCFullYear()}-${String(monday.getUTCMonth() + 1).padStart(2, '0')}-${String(monday.getUTCDate()).padStart(2, '0')}`;
-                const mondayResetHasPassed = weekday !== 1 || Number(pacific.hour) >= 15;
-                if (mondayResetHasPassed && resetData.weekCycle3pm !== mondayKey) {
-                    state.daily.forEach(task => {
-                        if (task.group === 'weekend') task.completed = false;
-                    });
+                const mondayResetHasPassed = weekday !== 1 || Number(pacific.hour) >= 3;
+
+                let didReset = false;
+                let markerChanged = false;
+                const resetScheduleNeedsMigration = resetData.scheduleVersion !== '3am-v1';
+
+                // First visit after the 3 AM schedule change: migrate markers without wiping progress.
+                if (resetScheduleNeedsMigration) {
+                    resetData.dailyCycle = currentCycle;
                     resetData.weekCycle3pm = mondayKey;
+                    resetData.scheduleVersion = '3am-v1';
+                    markerChanged = true;
+                } else if (!resetData.dailyCycle) {
+                    resetData.dailyCycle = currentCycle;
+                    markerChanged = true;
+                } else if (resetData.dailyCycle !== currentCycle && ppDailyResetCycleSeen !== currentCycle) {
+                    state.daily.forEach(task => {
+                        const group = task.group || 'daily';
+                        if (group !== 'weekend' && group !== 'occasional') {
+                            task.completed = false;
+                            if (/^Fertilizer - (Morning|Afternoon|Evening)$/i.test(String(task.text || '').trim())) task.completedAt = null;
+                        }
+                    });
+                    resetData.dailyCycle = currentCycle;
+                    markerChanged = true;
                     didReset = true;
                 }
+                ppDailyResetCycleSeen = currentCycle;
 
+                // Weekend tasks reset on Monday at 3 AM Pacific.
+                if (!resetData.weekCycle3pm) {
+                    resetData.weekCycle3pm = mondayKey;
+                    markerChanged = true;
+                } else if (mondayResetHasPassed && resetData.weekCycle3pm !== mondayKey && ppWeekendResetCycleSeen !== mondayKey) {
+                    state.daily.forEach(task => { if (task.group === 'weekend') task.completed = false; });
+                    resetData.weekCycle3pm = mondayKey;
+                    markerChanged = true;
+                    didReset = true;
+                }
+                if (mondayResetHasPassed) ppWeekendResetCycleSeen = mondayKey;
+
+                if (markerChanged) {
+                    try { localStorage.setItem(RESET_KEY, JSON.stringify(resetData)); }
+                    catch (e) { console.warn('Could not persist daily reset marker:', e); }
+                }
                 if (didReset) {
-                    try { localStorage.setItem(RESET_KEY, JSON.stringify(resetData)); } catch (e) {}
                     saveState();
                     renderDailyTasks();
                 }
@@ -3138,9 +3236,9 @@ function loadTaskDefaults() {
                     const groupDone=tasks.filter(t=>t.completed).length;
                     const h=document.createElement('h3'); h.textContent=`${TASK_LABELS[group]||'✏️ Custom Tasks'} — ${groupDone}/${tasks.length}`; section.appendChild(h);
                     if (['immediate','high','medium','low'].includes(group)) {
-                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Tasks automatically reset daily at 3:00 PM Pacific Time.'; section.appendChild(resetNote);
+                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Tasks automatically reset daily at 3:00 AM Pacific Time.'; section.appendChild(resetNote);
                     } else if (group==='weekend') {
-                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Weekend tasks automatically reset Monday at 3:00 PM Pacific Time.'; section.appendChild(resetNote);
+                        const resetNote=document.createElement('p'); resetNote.className='task-reset-note'; resetNote.textContent='Weekend tasks automatically reset Monday at 3:00 AM Pacific Time.'; section.appendChild(resetNote);
                     }
                     tasks.forEach(task=>{
                         const item=document.createElement('div'); item.className='task-item'+(task.completed?' completed':'');
@@ -3668,12 +3766,12 @@ function loadTaskDefaults() {
                     if (['immediate','high','medium','low'].includes(group)) {
                         const note = document.createElement('p');
                         note.className = 'task-reset-note';
-                        note.textContent = 'Tasks automatically reset daily at 3:00 PM Pacific Time.';
+                        note.textContent = 'Tasks automatically reset daily at 3:00 AM Pacific Time.';
                         section.appendChild(note);
                     } else if (group === 'weekend') {
                         const note = document.createElement('p');
                         note.className = 'task-reset-note';
-                        note.textContent = 'Weekend tasks automatically reset Monday at 3:00 PM Pacific Time.';
+                        note.textContent = 'Weekend tasks automatically reset Monday at 3:00 AM Pacific Time.';
                         section.appendChild(note);
                     }
 
@@ -4006,7 +4104,7 @@ function loadTaskDefaults() {
                 }
                 if (statusDisplay) {
                     statusDisplay.textContent = profit === 0
-                        ? 'Although the dish breaks even, cooking can still be worthwhile: Recipe Proficiency adds +10% at Proficient, +15% at Mastered, and +20% at Perfect. Cooking also gives you a chance to produce a gold-tier feast worth 200 Dough regardless of ingredient cost, and helps advance your Cooking Level.'
+                        ? 'Although the dish breaks even, cooking can still be worthwhile. Recipe Proficiency adds +10% at Proficient, +15% at Mastered, and +20% at Perfect. Cooking also gives you a chance to produce a gold-tier feast worth 200 Dough regardless of ingredient cost, and helps advance your Cooking Level.'
                         : profit > 0
                             ? '🎉 Cooking earns more than selling these ingredients separately, before any proficiency or gold-feast bonuses.'
                             : 'The ingredient selling value is higher than the dish selling price. Selling the ingredients separately earns more coins before cooking bonuses.';
@@ -4767,34 +4865,9 @@ function loadTaskDefaults() {
 
             // The old observed prices were not reliable after the game changed its sale formula.
             // Clear those price fields once, but preserve inventory, discoveries, notes, images and tasks.
-            function resetLegacyReferencePricesOnce() {
-                let alreadyReset = false;
-                try { alreadyReset = localStorage.getItem(PP_PRICE_RESET_KEY) === 'done'; } catch (e) {}
-                if (alreadyReset) return false;
-                (ingredients || []).forEach(item => {
-                    if (STORE_ONLY_INGREDIENTS.has(String(item.name || '').toLowerCase())) {
-                        item.price = null;
-                        item.purchaseCost = 10;
-                        item.dishValue = 2;
-                        item.starPrices = {1:null,2:null,3:null};
-                    } else {
-                        item.price = null;
-                        item.dishValue = null;
-                        item.starPrices = {1:null,2:null,3:null};
-                    }
-                    item.priceSource = '';
-                    item.priceUpdatedAt = '';
-                });
-                (cookingDishes || []).forEach(dish => {
-                    dish.sellingPrice = null;
-                    dish.basePrice = null;
-                    dish.referenceProfit = null;
-                });
-                saveIngredients();
-                saveCookingDishes();
-                try { localStorage.setItem(PP_PRICE_RESET_KEY, 'done'); } catch (e) {}
-                return true;
-            }
+            // Retired migration: old observed prices are no longer cleared automatically.
+            // Player-entered prices, saved dish prices and inventory data must remain untouched.
+            function resetLegacyReferencePricesOnce() { return false; }
 
             function ppReadName(record) {
                 const name = record?.name ?? record?.title ?? record?.label ?? record?.displayName ??
@@ -4857,7 +4930,7 @@ function loadTaskDefaults() {
                         return;
                     }
                     if (!ref) return;
-                    if (item.priceSource === 'Player edited') {
+                    if (['Player edited','Manual reference'].includes(item.priceSource)) {
                         if (ref.icon && !item.image) item.image = ref.icon;
                         return;
                     }
@@ -5731,21 +5804,76 @@ function loadTaskDefaults() {
                 if(statusDisplay)statusDisplay.textContent=`${dish.proficiency||'Beginner'} proficiency is included (${Math.round((ppProficiencyMultiplier(dish)-1)*100)}%). Creature ingredients use the selected star-quality multiplier. Meat, Egg and Milk contribute 2 🪙 each to dish value but cost 10 🪙 each to purchase.`;
             }
             function checkCookingInventory() {
-                const container=document.getElementById('cooking-inventory-result');if(!container)return;
-                const recipe=getCookingRecipe();container.innerHTML='';
-                if(!recipe.length){container.textContent='Choose a dish and ingredients from your bag.';return;}
-                let possibleBatches=Infinity;
-                recipe.forEach(req=>{
-                    const item=ingredients.find(x=>String(x.id)===String(req.ingredientId));
-                    const line=document.createElement('p');
-                    const owned=item?ppGetAvailableQuantity(item,req.starQuality):0;
-                    const possible=item?Math.floor(owned/req.quantity):0;
-                    possibleBatches=Math.min(possibleBatches,possible);
-                    line.textContent=item?`${owned>=req.quantity?'✓':'✗'} ${item.name}${req.starQuality?` (${req.starQuality}★)`:''}: ${req.quantity} required / ${owned} available`:'✗ Ingredient not found';
-                    line.className=item&&owned>=req.quantity?'cooking-inventory-success':'cooking-inventory-warning';
-                    container.appendChild(line);
-                });
-                const summary=document.createElement('strong');summary.textContent=`You can currently make ${Number.isFinite(possibleBatches)?Math.max(0,possibleBatches):0} batch(es).`;container.appendChild(summary);
+                const container = document.getElementById('cooking-inventory-result');
+                if (!container) return;
+                container.innerHTML = '';
+
+                const title = document.createElement('strong');
+                title.textContent = 'Dishes you can make with your current inventory';
+                container.appendChild(title);
+
+                const available = (cookingDishes || [])
+                    .map(dish => ({ dish, batches: getPossibleBatchesForDish(dish) }))
+                    .filter(entry => entry.batches > 0)
+                    .sort((a, b) => a.dish.name.localeCompare(b.dish.name));
+
+                if (!available.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'small';
+                    empty.textContent = 'No complete recipes can be made with the ingredients currently in your bag. Add inventory or check that recipe ingredients have been recorded.';
+                    container.appendChild(empty);
+                } else {
+                    const list = document.createElement('div');
+                    list.className = 'cookable-recipes-list';
+                    available.forEach(({ dish, batches }) => {
+                        const row = document.createElement('div');
+                        row.className = 'cookable-recipe-row';
+                        const name = document.createElement('strong');
+                        name.textContent = dish.name;
+                        const count = document.createElement('span');
+                        count.textContent = `${batches} batch${batches === 1 ? '' : 'es'}`;
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'secondary';
+                        button.textContent = 'Open in calculator';
+                        button.addEventListener('click', () => {
+                            const select = document.getElementById('cooking-dish-select');
+                            if (select) {
+                                select.value = String(dish.id);
+                                loadCookingDish();
+                            }
+                        });
+                        row.append(name, count, button);
+                        list.appendChild(row);
+                    });
+                    container.appendChild(list);
+                }
+
+                // When a dish is selected, show its ingredient-by-ingredient inventory check too.
+                const selectedId = document.getElementById('cooking-dish-select')?.value || selectedCookingDishId;
+                const selectedDish = (cookingDishes || []).find(dish => String(dish.id) === String(selectedId));
+                const recipe = getCookingRecipe();
+                if (selectedDish && recipe.length) {
+                    const detailHeading = document.createElement('h4');
+                    detailHeading.textContent = `${selectedDish.name} — ingredient check`;
+                    detailHeading.style.marginTop = '14px';
+                    container.appendChild(detailHeading);
+                    let possibleBatches = Infinity;
+                    recipe.forEach(req => {
+                        const item = ingredients.find(entry => String(entry.id) === String(req.ingredientId));
+                        const owned = item ? ppGetAvailableQuantity(item, req.starQuality) : 0;
+                        const line = document.createElement('p');
+                        line.className = item && owned >= req.quantity ? 'cooking-inventory-success' : 'cooking-inventory-warning';
+                        line.textContent = item
+                            ? `${owned >= req.quantity ? '✓' : '✗'} ${item.name}${req.starQuality ? ` (${req.starQuality}★)` : ''}: ${req.quantity} required / ${owned} available`
+                            : '✗ Ingredient not found';
+                        container.appendChild(line);
+                        possibleBatches = Math.min(possibleBatches, item ? Math.floor(owned / req.quantity) : 0);
+                    });
+                    const summary = document.createElement('strong');
+                    summary.textContent = `Selected dish: ${Number.isFinite(possibleBatches) ? Math.max(0, possibleBatches) : 0} batch(es) available.`;
+                    container.appendChild(summary);
+                }
             }
             function getDishRequirements(dish) {
                 const saved=Array.isArray(dish.ingredients)?dish.ingredients:[];
@@ -6103,28 +6231,36 @@ function loadTaskDefaults() {
             document.head.appendChild(ppLayoutStyle);
 
             document.addEventListener('DOMContentLoaded', async () => {
-                // The original page initialization runs first; this listener then migrates old values
-                // and refreshes all displays after the public reference database has been checked.
-                resetLegacyReferencePricesOnce();
+                // Local saved/catalog data is rendered first; remote reference refresh must not hold up the UI.
+                resetLegacyReferencePricesOnce(); // retired/no-op; kept for compatibility with older patches
                 ppConfigureInventoryFilter();
                 renderInventorySelector();
                 renderFertilizerTracker();
-                const status=document.createElement('p');
-                status.id='reference-sync-status';status.className='small';status.textContent='Checking current reference prices from Miracle Parade…';
-                const omniSubtitle=document.querySelector('#encyclopedia .subtitle');
-                if(omniSubtitle)omniSubtitle.insertAdjacentElement('afterend',status);
-                try {
-                    const result=await syncMiracleParadeReferenceData();
-                    status.textContent=`Reference prices checked against Miracle Parade · ${result.count} item prices matched${result.cached?' (cached)':''}.`;
-                } catch(error) {
-                    console.warn('Could not refresh Miracle Parade prices:',error);
-                    status.textContent='Miracle Parade reference data could not be reached. Unmatched prices remain unlisted; refresh later to retry.';
-                }
                 ensureStoreOnlyCosts();
-                saveIngredients();
+                ppApplyManualReferenceOverrides();
                 renderAllIngredients();
                 renderAllCookingDisplays();
                 renderMuseumTracker();
+                updateFertilizerCountdowns();
+
+                const status = document.createElement('p');
+                status.id = 'reference-sync-status';
+                status.className = 'small';
+                status.textContent = 'Reference prices will refresh in the background…';
+                const omniSubtitle = document.querySelector('#encyclopedia .subtitle');
+                if (omniSubtitle) omniSubtitle.insertAdjacentElement('afterend', status);
+
+                try {
+                    const result = await syncMiracleParadeReferenceData();
+                    status.textContent = `Reference prices checked · ${result.count} item prices matched${result.cached ? ' (cached)' : ''}.`;
+                    // Refresh only after the background sync has completed.
+                    renderAllIngredients();
+                    renderAllCookingDisplays();
+                    renderMuseumTracker();
+                } catch (error) {
+                    console.warn('Could not refresh prices:', error);
+                    status.textContent = 'Reference data could not be reached. Saved catalog data remains available; refresh later to retry.';
+                }
                 updateFertilizerCountdowns();
             });
 
@@ -6136,75 +6272,76 @@ function loadTaskDefaults() {
 const PP_MANUAL_REFERENCE_OVERRIDES = {
     ingredients: {
         // Add verified values here. Images from: https://miracleparade.com/developers/icons
-        'Arapaima': {category:'fish', rarity:'Gold', hasStarVariants:true, starPrices: {1: 153, 2: 168}},
-        'Bamboo Shoot': {price: 2},
-        'Bay Salmon': {image: 'https://cdn.miracleparade.com/icons/full/41270_Cre_3fish_guiyu_b.png'},
-        'Black Carp': {image: 'https://cdn.miracleparade.com/icons/full/41012_Cre_3fish_qingyu_b.png'},
-        'Bluegill': {image: 'https://cdn.miracleparade.com/icons/full/41011_Cre_3fish_taiyangyu_b.png'},
-        'Bluelined Angelfish': {image: 'https://cdn.miracleparade.com/icons/full/41268_Cre_3fish_landaihebaoyu_b.png'},
-        'Brown Crab': {image: 'https://cdn.miracleparade.com/icons/full/43091_Cre_2biobeach_putonghuangdaoxie_b.png'},
-        'Calico Koi': {image: 'https://cdn.miracleparade.com/icons/full/41001_Cre_3fish_sansejinli_b.png'},
-        'Clownfish': {image: 'https://cdn.miracleparade.com/icons/full/41287_Cre_3fish_xiaochouyu_b.png'},
-        'Electric Blue Hermit Crab': {starPrices: {1: 60}},
-        'Emperor Angelfish': {starPrices: {2: 40}},
-        'Golden Threadfin Bream': {image: 'https://cdn.miracleparade.com/icons/full/41251_Cre_3fish_hongshanyu_b.png'},
-        'Goldfish': {image: 'https://cdn.miracleparade.com/icons/full/41084_Cre_3fish_jiyu_b.png'},
-        'Gold Leopard Dojo Loach': {image: 'https://cdn.miracleparade.com/icons/full/41088_Cre_3fish_tangguobandianqiu_b.png'},
-        'Golden Puffer': {image: 'https://cdn.miracleparade.com/icons/full/41005_Cre_3fish_jinqiutun_b.png'},
-        'Golden Pinecone Fish': {image: 'https://cdn.miracleparade.com/icons/full/41260_Cre_3fish_songqiuyu_b.png'},
-        'Golden Wonder Killifish': {image: 'https://cdn.miracleparade.com/icons/full/41021_Cre_3fish_huangjinjiang_b.png'},
-        'Grass Carp': {image: 'https://cdn.miracleparade.com/icons/full/41002_Cre_3fish_caoyu_b.png'},
-        'Hermit Crab': {image: 'https://cdn.miracleparade.com/icons/full/43007_Cre_2biobeach_jijuxie_b.png'},
-        'Hooksnout Carp': {
-            image: 'https://cdn.miracleparade.com/icons/full/41061_Cre_3fish_makouyu_b.png',
-            starPrices: {2: 17}
-        },
-        'Mango': {price: 2},
-        'Milkfish': {image: 'https://cdn.miracleparade.com/icons/full/41286_Cre_3fish_zhemuyu_b.png'},
-        'Moon Crab': {image: 'https://cdn.miracleparade.com/icons/full/43036_Cre_2biobeach_shenglilimingxie_b.png'},
-        'Mosquitofish': {
-            image: 'https://cdn.miracleparade.com/icons/full/41006_Cre_3fish_shiwenyu_b.png',
-            starPrices: {2: 17}
-        },
-        'Plum': {price: 2},
-        'Pearl Oyster': {
-            image: 'https://cdn.miracleparade.com/icons/full/43029_Cre_2biobeach_zhubei_b.png',
-            starPrices: {3: 32}
-        },
-        'Phoenix Barb': {image: 'https://cdn.miracleparade.com/icons/full/41022_Cre_3fish_qingzhuyu_b.png'},
-        'Red Tilapia': {image: 'https://cdn.miracleparade.com/icons/full/41020_Cre_3fish_caihongdiao_b.png'},
-        'Sea Urchin': {image: 'https://cdn.miracleparade.com/icons/full/43014_Cre_2biobeach_haidan_b.png'},
-        'Silver Pomfret': {image: 'https://cdn.miracleparade.com/icons/full/41254_Cre_3fish_yinchang_b.png'},
-        'Tiger Prawn': {image: 'https://cdn.miracleparade.com/icons/full/43011_Cre_2biobeach_huwenduixia_b.png'},
-        'Yellowfin Seabream': {image: 'https://cdn.miracleparade.com/icons/full/41303_Cre_3fish_huangjiaoli_b.png'},
-        'Zebrafish': {image: 'https://cdn.miracleparade.com/icons/full/41081_Cre_3fish_feicuibanmayu_b.png'}
+        // 'Arapaima': {category:'fish', rarity:'Gold', hasStarVariants:true, starPrices: {1: 153, 2: 168}},
+        // 'Bamboo Shoot': {price: 2},
+        // 'Bay Salmon': {image: 'https://cdn.miracleparade.com/icons/full/41270_Cre_3fish_guiyu_b.png'},
+        // 'Black Carp': {image: 'https://cdn.miracleparade.com/icons/full/41012_Cre_3fish_qingyu_b.png'},
+        // 'Bluegill': {image: 'https://cdn.miracleparade.com/icons/full/41011_Cre_3fish_taiyangyu_b.png'},
+        // 'Bluelined Angelfish': {image: 'https://cdn.miracleparade.com/icons/full/41268_Cre_3fish_landaihebaoyu_b.png'},
+        // 'Brown Crab': {image: 'https://cdn.miracleparade.com/icons/full/43091_Cre_2biobeach_putonghuangdaoxie_b.png'},
+        // 'Calico Koi': {image: 'https://cdn.miracleparade.com/icons/full/41001_Cre_3fish_sansejinli_b.png'},
+        // 'Clownfish': {image: 'https://cdn.miracleparade.com/icons/full/41287_Cre_3fish_xiaochouyu_b.png'},
+        // 'Electric Blue Hermit Crab': {starPrices: {1: 60}},
+        // 'Emperor Angelfish': {starPrices: {2: 40}},
+        // 'Golden Threadfin Bream': {image: 'https://cdn.miracleparade.com/icons/full/41251_Cre_3fish_hongshanyu_b.png'},
+        // 'Goldfish': {image: 'https://cdn.miracleparade.com/icons/full/41084_Cre_3fish_jiyu_b.png'},
+        // 'Gold Leopard Dojo Loach': {image: 'https://cdn.miracleparade.com/icons/full/41088_Cre_3fish_tangguobandianqiu_b.png'},
+        // 'Golden Puffer': {image: 'https://cdn.miracleparade.com/icons/full/41005_Cre_3fish_jinqiutun_b.png'},
+        // 'Golden Pinecone Fish': {image: 'https://cdn.miracleparade.com/icons/full/41260_Cre_3fish_songqiuyu_b.png'},
+        // 'Golden Wonder Killifish': {image: 'https://cdn.miracleparade.com/icons/full/41021_Cre_3fish_huangjinjiang_b.png'},
+        // 'Grass Carp': {image: 'https://cdn.miracleparade.com/icons/full/41002_Cre_3fish_caoyu_b.png'},
+        // 'Hermit Crab': {image: 'https://cdn.miracleparade.com/icons/full/43007_Cre_2biobeach_jijuxie_b.png'},
+        // 'Hooksnout Carp': {
+        //     image: 'https://cdn.miracleparade.com/icons/full/41061_Cre_3fish_makouyu_b.png',
+        //     starPrices: {2: 17}
+        // },
+        // 'Mango': {price: 2},
+        // 'Milkfish': {image: 'https://cdn.miracleparade.com/icons/full/41286_Cre_3fish_zhemuyu_b.png'},
+        // 'Moon Crab': {image: 'https://cdn.miracleparade.com/icons/full/43036_Cre_2biobeach_shenglilimingxie_b.png'},
+        // 'Mosquitofish': {
+        //     image: 'https://cdn.miracleparade.com/icons/full/41006_Cre_3fish_shiwenyu_b.png',
+        //     starPrices: {2: 17}
+        // },
+        // 'Plum': {price: 2},
+        // 'Pearl Oyster': {
+        //     image: 'https://cdn.miracleparade.com/icons/full/43029_Cre_2biobeach_zhubei_b.png',
+        //     starPrices: {3: 32}
+        // },
+        // 'Phoenix Barb': {image: 'https://cdn.miracleparade.com/icons/full/41022_Cre_3fish_qingzhuyu_b.png'},
+        // 'Red Tilapia': {image: 'https://cdn.miracleparade.com/icons/full/41020_Cre_3fish_caihongdiao_b.png'},
+        // 'Sea Urchin': {image: 'https://cdn.miracleparade.com/icons/full/43014_Cre_2biobeach_haidan_b.png'},
+        // 'Silver Pomfret': {image: 'https://cdn.miracleparade.com/icons/full/41254_Cre_3fish_yinchang_b.png'},
+        // 'Tiger Prawn': {image: 'https://cdn.miracleparade.com/icons/full/43011_Cre_2biobeach_huwenduixia_b.png'},
+        // 'Yellowfin Seabream': {image: 'https://cdn.miracleparade.com/icons/full/41303_Cre_3fish_huangjiaoli_b.png'},
+        // 'Zebrafish': {image: 'https://cdn.miracleparade.com/icons/full/41081_Cre_3fish_feicuibanmayu_b.png'}
         // '': {image: ''},
         // Leave fields out until you have verified values; null/blank means "no override".
     },
     dishes: {
         // Example: 'Dish Name': { basePrice: 42, strength: 50 }
         // 'Fruit-Infused Fish Stew': {basePrice: 25},
-        'Baa-rilliant Cake': {
-            image: 'https://cdn.miracleparade.com/icons/full/2010072_GameplayEntity_Cook_yangyangdeyigao_b.png'
-        //     basePrice: 28
-        },
-        'Chromabloom Melon Tea': {image: 'https://cdn.miracleparade.com/icons/full/2010025_GameplayEntity_Cook_tianguaxiangcha_b.png'},
-        'Crystal Fish Rice': {image: 'https://cdn.miracleparade.com/icons/full/2010045_GameplayEntity_Cook_jingcaizhengyufan_b.png'},
-        'Dreamy Grilled Shrimp with Fruit': {image: 'https://cdn.miracleparade.com/icons/full/2010306_GameplayEntity_Cook_kaohaixiandaka_b.png'},
-        'Garden Fresh Pizza': {image: 'https://cdn.miracleparade.com/icons/full/2010317_GameplayEntity_Cook_tianyuanshuhuipisa_b.png'},
-        'Gingerbread Cookie': {image: 'https://cdn.miracleparade.com/icons/full/2010340_GameplayEntity_Cook_jiangbingquqi_b.png'},
-        'Glistening Fruit Pie': {image: 'https://cdn.miracleparade.com/icons/full/2010060_GameplayEntity_Cook_liulipingguopai_b.png'},
-        'Hearty Mixed Stew': {image: 'https://cdn.miracleparade.com/icons/full/2010043_GameplayEntity_Cook_manmandahuicai_b.png'},
-        'Net Fortune Braised Fish': {image: 'https://cdn.miracleparade.com/icons/full/2010073_GameplayEntity_Cook_nianyouyuqinggeng_b.png'},
-        'Pineapple Fish Skewers': {image: 'https://cdn.miracleparade.com/icons/full/2010302_GameplayEntity_Cook_guoxiangweiyuchuan_b.png'},
-        'Rare Claypot Medley': {image: 'https://cdn.miracleparade.com/icons/full/2010066_GameplayEntity_Cook_zhenxishijinshaguo_b.png'},
-        'Rare Crab & Spring Bamboo Broth': {image: 'https://cdn.miracleparade.com/icons/full/2010054_GameplayEntity_Cook_qingxiebaoyutang_b.png'},
-        'Seabreeze Lobster Stew': {image: 'https://cdn.miracleparade.com/icons/full/2010031_GameplayEntity_Cook_xianfengyipinguo_b.png'},
-        'Simmered Fish and Bamboo Soup': {image: 'https://cdn.miracleparade.com/icons/full/2010052_GameplayEntity_Cook_xianduyutang_b.png'},
-        'Spicy Smashatouille Rice': {image: 'https://cdn.miracleparade.com/icons/full/2010078_GameplayEntity_Cook_qieqieleilafan_b.png'},
-        'Tidal Wave Yogurt': {image: 'https://cdn.miracleparade.com/icons/full/2010110_GameplayEntity_Cook_chaoxiyouge_b.png'},
-        'Tomato & Bamboo Shoot Borscht': {image: 'https://cdn.miracleparade.com/icons/full/2010061_GameplayEntity_Cook_qingguosancaihui_b.png'},
-        'Tranquil Fruity Rice Brew': {image: 'https://cdn.miracleparade.com/icons/full/2010102_GameplayEntity_Cook_tiantianmiguoniang_b.png'}
+        // 'Baa-rilliant Cake': {
+        //     image: 'https://cdn.miracleparade.com/icons/full/2010072_GameplayEntity_Cook_yangyangdeyigao_b.png'
+        // //     basePrice: 28
+        // },
+        // 'Chromabloom Melon Tea': {image: 'https://cdn.miracleparade.com/icons/full/2010025_GameplayEntity_Cook_tianguaxiangcha_b.png'},
+        // 'Crystal Fish Rice': {image: 'https://cdn.miracleparade.com/icons/full/2010045_GameplayEntity_Cook_jingcaizhengyufan_b.png'},
+        // 'Dreamy Grilled Shrimp with Fruit': {image: 'https://cdn.miracleparade.com/icons/full/2010306_GameplayEntity_Cook_kaohaixiandaka_b.png'},
+        // 'Garden Fresh Pizza': {image: 'https://cdn.miracleparade.com/icons/full/2010317_GameplayEntity_Cook_tianyuanshuhuipisa_b.png'},
+        // 'Gingerbread Cookie': {image: 'https://cdn.miracleparade.com/icons/full/2010340_GameplayEntity_Cook_jiangbingquqi_b.png'},
+        // 'Glistening Fruit Pie': {image: 'https://cdn.miracleparade.com/icons/full/2010060_GameplayEntity_Cook_liulipingguopai_b.png'},
+        // 'Hearty Mixed Stew': {image: 'https://cdn.miracleparade.com/icons/full/2010043_GameplayEntity_Cook_manmandahuicai_b.png'},
+        // 'Net Fortune Braised Fish': {image: 'https://cdn.miracleparade.com/icons/full/2010073_GameplayEntity_Cook_nianyouyuqinggeng_b.png'},
+        'Ocean Breeze Pizza': {image: 'https://cdn.miracleparade.com/icons/full/2010308_GameplayEntity_Cook_meiweihaifengpisa_b.png'},
+        // 'Pineapple Fish Skewers': {image: 'https://cdn.miracleparade.com/icons/full/2010302_GameplayEntity_Cook_guoxiangweiyuchuan_b.png'},
+        // 'Rare Claypot Medley': {image: 'https://cdn.miracleparade.com/icons/full/2010066_GameplayEntity_Cook_zhenxishijinshaguo_b.png'},
+        // 'Rare Crab & Spring Bamboo Broth': {image: 'https://cdn.miracleparade.com/icons/full/2010054_GameplayEntity_Cook_qingxiebaoyutang_b.png'},
+        // 'Seabreeze Lobster Stew': {image: 'https://cdn.miracleparade.com/icons/full/2010031_GameplayEntity_Cook_xianfengyipinguo_b.png'},
+        // 'Simmered Fish and Bamboo Soup': {image: 'https://cdn.miracleparade.com/icons/full/2010052_GameplayEntity_Cook_xianduyutang_b.png'},
+        // 'Spicy Smashatouille Rice': {image: 'https://cdn.miracleparade.com/icons/full/2010078_GameplayEntity_Cook_qieqieleilafan_b.png'},
+        // 'Tidal Wave Yogurt': {image: 'https://cdn.miracleparade.com/icons/full/2010110_GameplayEntity_Cook_chaoxiyouge_b.png'},
+        // 'Tomato & Bamboo Shoot Borscht': {image: 'https://cdn.miracleparade.com/icons/full/2010061_GameplayEntity_Cook_qingguosancaihui_b.png'},
+        // 'Tranquil Fruity Rice Brew': {image: 'https://cdn.miracleparade.com/icons/full/2010102_GameplayEntity_Cook_tiantianmiguoniang_b.png'}
         // '': {image: ''},
     }
 };
@@ -6327,7 +6464,7 @@ loadCookingDishes = function(...args) {
     return result;
 };
 
-/* Current daily-task blueprint. Existing completion is retained for unchanged task names. */
+/* Current daily-task List */
 TASK_GROUPS.immediate = [
     'Claim First Daily Footprint',
     'Buy 1st Star Anchor - Loomix Mart',
@@ -6348,6 +6485,9 @@ TASK_GROUPS.immediate = [
     'Find Starry Surprise Bells (1)',
     'Find Starry Surprise Bells (2)',
     'Find Starry Surprise Bells (3)',
+    'If Snowing - Pure Snowflake (1)',
+    'If Snowing - Pure Snowflake (2)',
+    'If Snowing - Pure Snowflake (3)',
     'Catch Golden Fish - River',
     'Catch Golden Fish - Sea',
     'Have a neighbor follow you during chores',
