@@ -2112,15 +2112,18 @@
                 'Seasonal Veggie BBQ Party': ['Potato [Rare] + Tomato [Rare] + Carrot [Rare] + Cucumber [Rare]','Oven','Rare','Banquet',null,100,'Quick Tilling II'],
                 'Tricolor Veggie Rice Bake': ['Grain [Rare] + Green Vegetable + Red Vegetable + Yellow Vegetable','Oven','Rare','Banquet',null,110,'Power Spread II']
             };
-            // const RECIPE_ALIASES = {
-            //     'Country-Side Congee':'Country-Style Congee',
-            //     'Spicy Smash-atouille Rice':'Spicy Smashatouille Rice',
-            //     'Tomato & Bamboo Shoot Borscht':'Tomato & Bamboo Shoot Borscht',
-            //     'Dreamy Seabreeze Lobster Stew':'Seabreeze Lobster Stew',
-            //     'Baa-rilliant Cake':'Baa-rilliant Cake',
-            //     'Glistening Fruit Pie':'Glistening Fruit Pie',
-            //     'Net Fortune Braised Fish':'Net Fortune Braised Fish'
-            // };
+            // Recipe aliases are used by the catalog loader and every dish display.
+            // Keep this map defined even when there are no renamed recipe entries:
+            // an undefined map would abort loadCookingDishes() before any dishes are added.
+            const RECIPE_ALIASES = Object.freeze({
+                'Country-Side Congee':'Country-Style Congee',
+                'Spicy Smash-atouille Rice':'Spicy Smashatouille Rice',
+                'Tomato & Bamboo Shoot Borscht':'Tomato & Bamboo Shoot Borscht',
+                'Dreamy Seabreeze Lobster Stew':'Seabreeze Lobster Stew',
+                'Baa-rilliant Cake':'Baa-rilliant Cake',
+                'Glistening Fruit Pie':'Glistening Fruit Pie',
+                'Net Fortune Braised Fish':'Net Fortune Braised Fish'
+            });
 
             // ==========================================
             // SAVE COOKING DATABASE
@@ -6566,6 +6569,7 @@ TASK_GROUPS.medium = [
     'Eat meal with Heyu'
 ];
 TASK_GROUPS.low = [
+    'Buy Loomix Curated Apparel: I',
     'Buy Hexia Inspo Gift Box I',
     'Buy Hexia Inspo Gift Box II',
     'Buy Hexia Inspo Gift Box III',
