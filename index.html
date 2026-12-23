@@ -5270,7 +5270,7 @@ function loadTaskDefaults() {
                 const category = String(item?.category || '').toLowerCase();
                 if (category === 'flower' || /(flower|lily|daisy|rose|stock|canna|prote[a]?|agapanthus|petunia|dahlia|adonis|sunflower|bellflower)/i.test(name)) return 'flower';
                 if (category === 'mushroom' || name.includes('mushroom')) return 'mushroom';
-                if (category === 'fruit') return /^(apple|avocado|mango|plum)$/.test(name) ? 'tree-fruit' : 'fruit-crop';
+                if (category === 'fruit') return /^(apple|mango|plum|avocado)$/.test(name) ? 'tree-fruit' : 'fruit-crop';
                 if (category === 'crop') {
                     if (/\b(wheat|rice|corn)\b/i.test(name)) return 'grain-crop';
                     if (/(bamboo shoot|cactus|wildgrass|foraged)/i.test(name)) return 'foraged-vegetable';
