@@ -3336,7 +3336,7 @@ function loadTaskDefaults() {
                 if (!container) return;
                 const feedUrl = new URL('./data/petit-planet-codes.json', document.baseURI);
                 const formatDate = value => {
-                    if (!value) return 'Date not provided by source';
+                    if (!value) return 'Date not provided';
                     const d = new Date(value + 'T12:00:00');
                     return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, {year:'numeric',month:'short',day:'numeric'});
                 };
@@ -3354,43 +3354,20 @@ function loadTaskDefaults() {
                     if (!Array.isArray(feed.codes) || !feed.codes.length) throw new Error('Feed contains no parsed codes');
                     const codes = [...feed.codes].sort((a,b) => (b.addedDate || '').localeCompare(a.addedDate || ''));
                     const latest = feed.latest || codes[0];
+                    const second = codes.find(item => item.code !== latest.code) || null;
                     container.replaceChildren();
-                    addText(container,'strong','Newest code found: ' + latest.code);
-                    if (latest.reward) addText(container,'p',latest.reward);
-                    addText(container,'p','Posted: ' + formatDate(latest.addedDate));
-                    if (latest.expires) addText(container,'p','Reported expiry: ' + latest.expires);
-                    if (latest.sources && latest.sources.length) addText(container,'p','Found on: ' + latest.sources.join(' and '));
-                    const updated = feed.updatedAt ? new Date(feed.updatedAt) : null;
-                    const statusText = updated && !Number.isNaN(updated.getTime())
-                        ? 'Automatic feed last updated: ' + updated.toLocaleString()
-                        : 'Automatic feed update time unavailable';
-                    addText(container,'p',statusText,'code-feed-status');
-                    const sourceStates = feed.sources || {};
-                    const sourceSummary = ['Game8','Gameta'].map(label => {
-                        const key = label.toLowerCase();
-                        const state = sourceStates[key];
-                        return label + ': ' + (state && state.status === 'ok' ? 'updated' : 'using last saved data / unavailable');
-                    }).join(' · ');
-                    addText(container,'p',sourceSummary,'code-feed-status');
-                    if (codes.length > 1) {
-                        addText(container,'strong','Other codes found in the trusted lists');
-                        const list = document.createElement('ul');
-                        list.className = 'code-feed-list';
-                        codes.slice(1).forEach(item => {
-                            const li = document.createElement('li');
-                            const code = document.createElement('code'); code.textContent = item.code; li.appendChild(code);
-                            const detail = [item.reward, item.addedDate ? 'posted ' + formatDate(item.addedDate) : 'date not listed', item.expires ? 'expires ' + item.expires : 'no expiry listed'].filter(Boolean).join(' · ');
-                            li.appendChild(document.createTextNode(' — ' + detail));
-                            list.appendChild(li);
-                        });
-                        container.appendChild(list);
+                    addText(container,'strong','Newest verified code listed (' + formatDate(latest.addedDate) + ')','code-feed-heading');
+                    addText(container,'p',latest.code + (latest.reward ? ' — ' + latest.reward : ''),'code-feed-line');
+                    if (second) {
+                        const secondLine = 'Also posted ' + formatDate(second.addedDate) + ': ' + second.code + (second.reward ? ' — ' + second.reward : '') + (second.expires ? ' (expiry ' + second.expires + ')' : '');
+                        addText(container,'p',secondLine,'code-feed-line');
                     }
                 } catch (error) {
                     console.warn('Automatic redemption-code feed could not be loaded:', error);
                     container.replaceChildren();
-                    addText(container,'strong','Automatic code feed is not published yet or could not be reached.');
-                    addText(container,'p','The automatic list will appear after the GitHub Actions setup is installed and its first run succeeds. The Game8 and Gameta links below remain available.');
-                    addText(container,'p','Last known newer listing: 9T7BHKY6WLQD — Dough ×50 (posted Dec 18, 2026).','code-feed-status');
+                    addText(container,'strong','Newest verified code listed (date unavailable)','code-feed-heading');
+                    addText(container,'p','The automatic code list is temporarily unavailable. Please use the source links below.','code-feed-line');
+                    addText(container,'p','Last known listing: 9T7BHKY6WLQD — Dough ×50 (posted Dec 18, 2026).','code-feed-line');
                 }
             }
 
@@ -3406,8 +3383,10 @@ function loadTaskDefaults() {
                 date.addEventListener('change',()=>{data.lastChecked=date.value;localStorage.setItem(REDEMPTION_STORAGE_KEY,JSON.stringify(data));renderRedemptionReminder();});
                 const mark=document.createElement('button');mark.type='button';mark.className='secondary compact-button';mark.textContent='Mark Checked Today';mark.addEventListener('click',()=>{const now=new Date();data.lastChecked=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;localStorage.setItem(REDEMPTION_STORAGE_KEY,JSON.stringify(data));renderRedemptionReminder();});
                 const code=document.createElement('div');code.className='latest-code';
-                code.innerHTML='<p>Loading the latest code listings from Game8 and Gameta…</p><div class="redemption-links"><a class="redemption-link-button primary-link" href="https://planet.hoyoverse.com/en-us/redeem" target="_blank" rel="noopener">Redeem on HoYoverse ↗</a><a class="redemption-link-button" href="https://game8.co/games/Petit-Planet/archives/636577" target="_blank" rel="noopener">Game8 Codes ↗</a><a class="redemption-link-button" href="https://gameta.gg/petit-planet/codes/" target="_blank" rel="noopener">Gameta Codes ↗</a></div>';
-                box.append(h,p,date,mark,code);
+                code.textContent='Loading the latest code listings…';
+                const links=document.createElement('div');links.className='redemption-links';
+                links.innerHTML='<a class="redemption-link-button primary-link" href="https://planet.hoyoverse.com/en-us/redeem" target="_blank" rel="noopener">Redeem on HoYoverse ↗</a><a class="redemption-link-button" href="https://game8.co/games/Petit-Planet/archives/636577" target="_blank" rel="noopener">Game8 Codes ↗</a><a class="redemption-link-button" href="https://gameta.gg/petit-planet/codes/" target="_blank" rel="noopener">Gameta Codes ↗</a>';
+                box.append(h,p,date,mark,code,links);
                 ppLoadRedemptionCodeFeed(code);
             }
             function setMuseumTab(tab,button){activeMuseum=tab;const zone=document.getElementById('museum-zone-select');if(zone)zone.value='all';document.querySelectorAll('.museum-switch button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');renderMuseumTracker();}
@@ -3605,7 +3584,12 @@ function loadTaskDefaults() {
             // Make task checkboxes and compact controls consistent without affecting other forms.
             const enhancementStyle=document.createElement('style');enhancementStyle.textContent=`
                 .daily-task-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 20px;padding:12px 0;border-bottom:1px solid rgba(120,120,120,.2)}
-                .redemption-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+                .latest-code{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;margin-top:10px}
+                .latest-code p{margin:5px 0;line-height:1.4}
+                .code-feed-heading{display:block;margin:0 0 5px;font-size:1rem}
+                .code-feed-line{margin:4px 0;overflow-wrap:anywhere}
+                .redemption-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;max-width:100%}
+                .redemption-links>*{max-width:100%;box-sizing:border-box}
                 .redemption-link-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid rgba(217,154,88,.65);border-radius:9px;background:rgba(217,154,88,.12);color:var(--text)!important;text-decoration:none!important;font-weight:700;transition:transform .15s ease,background .15s ease}
                 .redemption-link-button:hover{background:rgba(217,154,88,.22);transform:translateY(-1px)}
                 .redemption-link-button.primary-link{background:var(--accent);color:#24180f!important;border-color:var(--accent)}
