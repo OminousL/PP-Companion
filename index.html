@@ -1265,7 +1265,8 @@
                         <p class="subtitle">Back up your Petit Planet Companion or restore a previous backup.</p><br>
                         <button class="primary" type="button" onclick="exportCompanionBackup()">Export Backup</button>
                         <label class="backup-import-label" for="backup-import">Import Backup</label>
-                        <input id="backup-import" type="file" accept="application/json" onchange="importCompanionBackup(event)">
+                        <input id="backup-import" type="file" accept="application/json,.json" onchange="importCompanionBackup(event)">
+                        <p id="backup-status" class="subtitle" role="status" aria-live="polite">Backups include saved tasks, inventory and discoveries, dish data and proficiencies, Omni-gallery progress, reminders, and fertilizer settings.</p>
                         <button class="secondary" type="button" onclick="resetCompanionData()">Reset Website Data</button>
                     </div>
                 </details>
@@ -3571,12 +3572,113 @@ function loadTaskDefaults() {
                 });
                 if(!list.children.length)list.textContent='No matching specimens in this view.';
             }
-            function exportCompanionBackup(){
-                const keys=[STORAGE_KEY,DEFAULTS_KEY,RESET_KEY,INGREDIENT_STORAGE_KEY,COOKING_STORAGE_KEY,MUSEUM_STORAGE_KEY,REDEMPTION_STORAGE_KEY,'pp_fertilizer_timer_v1'];const data={format:'Petit Planet Companion Backup',version:2,createdAt:new Date().toISOString(),storage:{}};keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.storage[k]=v;});
-                const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='petit-planet-companion-backup.json';a.click();URL.revokeObjectURL(url);
+            const COMPANION_BACKUP_KEYS = [
+                STORAGE_KEY, DEFAULTS_KEY, RESET_KEY,
+                INGREDIENT_STORAGE_KEY, COOKING_STORAGE_KEY,
+                MUSEUM_STORAGE_KEY, REDEMPTION_STORAGE_KEY,
+                'pp_fertilizer_timer_v1', 'pp_fertilizer_cooldown_minutes_v2',
+                'pp_reference_price_reset_mp_v1', 'pp_omnidex_canonical_cleanup_v2'
+            ];
+            const COMPANION_BACKUP_LABELS = {
+                [STORAGE_KEY]: 'Daily tasks and completion status',
+                [DEFAULTS_KEY]: 'Custom task defaults',
+                [RESET_KEY]: 'Daily and weekly reset dates',
+                [INGREDIENT_STORAGE_KEY]: 'Ingredient inventory and discoveries',
+                [COOKING_STORAGE_KEY]: 'Dish discoveries, recipes, and proficiencies',
+                [MUSEUM_STORAGE_KEY]: 'Omni-gallery progress',
+                [REDEMPTION_STORAGE_KEY]: 'Redemption reminders',
+                'pp_fertilizer_timer_v1': 'Fertilizer timer',
+                'pp_fertilizer_cooldown_minutes_v2': 'Fertilizer cooldown setting',
+                'pp_reference_price_reset_mp_v1': 'Reference-price reset marker',
+                'pp_omnidex_canonical_cleanup_v2': 'Ingredient data migration marker'
+            };
+            function setBackupStatus(message){
+                const status=document.getElementById('backup-status');
+                if(status)status.textContent=message;
             }
-            function importCompanionBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data.storage||typeof data.storage!=='object')throw new Error('Invalid backup');if(!confirm('Import this backup and replace the matching saved companion data?'))return;Object.entries(data.storage).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});alert('Backup imported. The page will reload.');location.reload();}catch(e){alert('Could not import this backup: '+e.message);}};reader.readAsText(file);}
-            function resetCompanionData(){if(!confirm('This permanently clears tasks, ingredients, inventory, saved recipes, museum progress, and reminder dates from this browser. Export a backup first if you may want to restore them. Continue?'))return;[STORAGE_KEY,DEFAULTS_KEY,RESET_KEY,INGREDIENT_STORAGE_KEY,COOKING_STORAGE_KEY,MUSEUM_STORAGE_KEY,REDEMPTION_STORAGE_KEY,'pp_fertilizer_timer_v1'].forEach(k=>localStorage.removeItem(k));location.reload();}
+            function exportCompanionBackup(){
+                try{
+                    const storage={};
+                    COMPANION_BACKUP_KEYS.forEach(key=>{
+                        const value=localStorage.getItem(key);
+                        if(value!==null)storage[key]=value;
+                    });
+                    const included=COMPANION_BACKUP_KEYS.filter(key=>Object.prototype.hasOwnProperty.call(storage,key));
+                    const data={
+                        format:'Petit Planet Companion Backup',
+                        version:3,
+                        createdAt:new Date().toISOString(),
+                        includedKeys:included,
+                        storage
+                    };
+                    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+                    const url=URL.createObjectURL(blob);
+                    const a=document.createElement('a');
+                    a.href=url;
+                    a.download='petit-planet-companion-backup.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(()=>URL.revokeObjectURL(url),1000);
+                    const labels=included.map(key=>COMPANION_BACKUP_LABELS[key]);
+                    const absent=COMPANION_BACKUP_KEYS.length-included.length;
+                    setBackupStatus(`Backup exported with ${included.length} of ${COMPANION_BACKUP_KEYS.length} data sections saved on this browser. Included: ${labels.join('; ')}.${absent?` ${absent} sections had no saved entry yet; they may not have been used or initialized.`:''}`);
+                }catch(error){
+                    setBackupStatus('Backup export failed: '+error.message);
+                    alert('Could not export backup: '+error.message);
+                }
+            }
+            function importCompanionBackup(event){
+                const file=event.target.files?.[0];
+                if(!file)return;
+                const input=event.target;
+                const reader=new FileReader();
+                reader.onload=()=>{
+                    try{
+                        const data=JSON.parse(reader.result);
+                        if(!data||data.format!=='Petit Planet Companion Backup'||![2,3].includes(Number(data.version))||!data.storage||typeof data.storage!=='object'||Array.isArray(data.storage)){
+                            throw new Error('This is not a supported Petit Planet Companion backup file.');
+                        }
+                        const validEntries=[];
+                        const ignored=[];
+                        Object.entries(data.storage).forEach(([key,value])=>{
+                            if(!COMPANION_BACKUP_KEYS.includes(key)){ignored.push(key);return;}
+                            if(typeof value!=='string')throw new Error(`The saved value for ${key} is invalid. No data was changed.`);
+                            validEntries.push([key,value]);
+                        });
+                        if(!validEntries.length)throw new Error('No recognized companion data was found in this backup. No data was changed.');
+                        const includedKeys=validEntries.map(([key])=>key);
+                        const missing=COMPANION_BACKUP_KEYS.filter(key=>!includedKeys.includes(key));
+                        const summary=includedKeys.map(key=>'• '+COMPANION_BACKUP_LABELS[key]).join('\n');
+                        const missingSummary=missing.length?'\n\nNot included in this file:\n'+missing.map(key=>'• '+COMPANION_BACKUP_LABELS[key]).join('\n'):'\n\nAll tracked companion data sections are present.';
+                        const compatibility=Number(data.version)===2?'\n\nThis is an older version 2 backup; it can still be imported. Any newer settings absent from it will remain unchanged on this browser.':'';
+                        const warning='Import will replace only the matching companion data listed below. Other website/browser data will not be cleared.';
+                        if(!confirm(`${warning}\n\nFound ${includedKeys.length} recognized data sections:\n${summary}${missingSummary}${compatibility}\n\nContinue with import?`))return;
+                        // Validate the entire payload before writing anything, then update only allow-listed keys.
+                        validEntries.forEach(([key,value])=>localStorage.setItem(key,value));
+                        const skipped=ignored.length?` ${ignored.length} unrecognized key(s) were safely ignored.`:'';
+                        alert(`Backup imported successfully (${includedKeys.length} data sections). The page will reload.${skipped}`);
+                        setBackupStatus(`Imported ${includedKeys.length} data sections. Reloading…`);
+                        location.reload();
+                    }catch(error){
+                        alert('Could not import this backup: '+error.message);
+                        setBackupStatus('Backup import failed: '+error.message);
+                    }finally{
+                        input.value='';
+                    }
+                };
+                reader.onerror=()=>{
+                    alert('Could not read the selected backup file.');
+                    setBackupStatus('Could not read the selected backup file.');
+                    input.value='';
+                };
+                reader.readAsText(file);
+            }
+            function resetCompanionData(){
+                if(!confirm('This permanently clears tasks, ingredients, inventory, saved recipes, museum progress, reminders, and fertilizer settings from this browser. Export a backup first if you may want to restore them. Continue?'))return;
+                COMPANION_BACKUP_KEYS.forEach(key=>localStorage.removeItem(key));
+                location.reload();
+            }
 
             // Navigation helpers: remove legacy Undiscovered as a separate destination.
             function showSection(sectionId,button){showSectionBase(sectionId,button);if(sectionId==='museum')renderMuseumTracker();if(sectionId==='daily')renderRedemptionReminder();}
