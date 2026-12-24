@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T13:27:59Z",
+  "updatedAt": "2026-12-24T19:13:46Z",
   "sources": {
     "game8": {
       "status": "stale",
@@ -14,7 +14,7 @@
       "status": "ok",
       "label": "Gameta",
       "url": "https://gameta.gg/petit-planet/codes/",
-      "lastSuccessAt": "2026-12-24T13:27:59Z",
+      "lastSuccessAt": "2026-12-24T19:13:46Z",
       "count": 15
     }
   },
@@ -31,10 +31,10 @@
     ],
     "gameta": [
       {
-        "code": "9T7BHKY6WLQD",
-        "reward": "Dough ×50",
-        "addedDate": "2026-12-18",
-        "expires": "24 Dec 2026, 23:59 (UTC+8)",
+        "code": "PEPXMAS1225",
+        "reward": "Lucasprout ×20 Green Sparkler ×2",
+        "addedDate": "2026-12-24",
+        "expires": "31 Dec 2026, 23:59 (UTC+8)",
         "source": "gameta",
         "sourceUrl": "https://gameta.gg/petit-planet/codes/"
       },
@@ -153,18 +153,28 @@
     ]
   },
   "latest": {
-    "code": "9T7BHKY6WLQD",
-    "reward": "Dough ×50",
-    "addedDate": "2026-12-18",
-    "expires": "December 24, 2026, 23:59 (UTC+8)",
-    "source": "game8",
-    "sourceUrl": "https://game8.co/games/Petit-Planet/archives/636577",
+    "code": "PEPXMAS1225",
+    "reward": "Lucasprout ×20 Green Sparkler ×2",
+    "addedDate": "2026-12-24",
+    "expires": "31 Dec 2026, 23:59 (UTC+8)",
+    "source": "gameta",
+    "sourceUrl": "https://gameta.gg/petit-planet/codes/",
     "sources": [
-      "Game8",
       "Gameta"
     ]
   },
   "codes": [
+    {
+      "code": "PEPXMAS1225",
+      "reward": "Lucasprout ×20 Green Sparkler ×2",
+      "addedDate": "2026-12-24",
+      "expires": "31 Dec 2026, 23:59 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
     {
       "code": "9T7BHKY6WLQD",
       "reward": "Dough ×50",
@@ -173,8 +183,7 @@
       "source": "game8",
       "sourceUrl": "https://game8.co/games/Petit-Planet/archives/636577",
       "sources": [
-        "Game8",
-        "Gameta"
+        "Game8"
       ]
     },
     {
