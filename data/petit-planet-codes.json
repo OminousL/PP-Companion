@@ -1,20 +1,21 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T00:00:00Z",
+  "updatedAt": "2026-12-24T00:34:43Z",
   "sources": {
     "game8": {
-      "status": "seed",
+      "status": "stale",
       "label": "Game8",
       "url": "https://game8.co/games/Petit-Planet/archives/636577",
       "lastSuccessAt": null,
-      "count": 1
+      "count": 1,
+      "message": "Page loaded, but no code rows could be parsed; preserving previous snapshot"
     },
     "gameta": {
-      "status": "seed",
+      "status": "ok",
       "label": "Gameta",
       "url": "https://gameta.gg/petit-planet/codes/",
-      "lastSuccessAt": null,
-      "count": 2
+      "lastSuccessAt": "2026-12-24T00:34:43Z",
+      "count": 15
     }
   },
   "sourceResults": {
@@ -33,15 +34,119 @@
         "code": "9T7BHKY6WLQD",
         "reward": "Dough ×50",
         "addedDate": "2026-12-18",
-        "expires": "December 24, 2026, 23:59 (UTC+8)",
+        "expires": "24 Dec 2026, 23:59 (UTC+8)",
         "source": "gameta",
         "sourceUrl": "https://gameta.gg/petit-planet/codes/"
       },
       {
-        "code": "PTPLCOZYGIFT",
-        "reward": "Curio Sea Whistle ×5",
-        "addedDate": "2026-12-11",
-        "expires": "January 5, 2027, 23:59 (UTC+8)",
+        "code": "PTPL1204LOOPY",
+        "reward": "Dough ×100 Iron Ore ×2",
+        "addedDate": "2026-12-12",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204WINX",
+        "reward": "Dough ×100 Raw Timber ×10",
+        "addedDate": "2026-12-12",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204MIRALA",
+        "reward": "Dough ×100 Broken Wood ×10",
+        "addedDate": "2026-12-12",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204PLANET",
+        "reward": "Dough ×100 Broken Seashell ×10",
+        "addedDate": "2026-12-12",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204LIFE3",
+        "reward": "Quartz ×3",
+        "addedDate": "2026-12-12",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204LIFESIM",
+        "reward": "Stone ×8",
+        "addedDate": "2026-12-12",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204GA",
+        "reward": "Dough ×100 Broken Wood ×10 Stone ×8",
+        "addedDate": "2026-12-06",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204SMURFS",
+        "reward": "Flamewood ×10 Dough ×100",
+        "addedDate": "2026-12-04",
+        "expires": "24 Feb 2027, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204CHIITAN",
+        "reward": "Quartz ×2 Dough ×100",
+        "addedDate": "2026-12-04",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204MUFFIN",
+        "reward": "Dough ×100 Broken Wood ×10",
+        "addedDate": "2026-12-04",
+        "expires": "No end date announced",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204COZY",
+        "reward": "Quartz ×3 Lucasprout ×60",
+        "addedDate": "2026-12-04",
+        "expires": "24 Feb 2027, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "EB6BZW2FK4YV",
+        "reward": "Sea Whistle ×1 Lucasprout ×60",
+        "addedDate": "2026-12-03",
+        "expires": "24 Feb 2027, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "CUPTPL1204",
+        "reward": "Quartz ×1 Stone ×10 Dough ×100",
+        "addedDate": "2026-11-28",
+        "expires": "24 Feb 2027, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPL1204",
+        "reward": "Curio Sea Whistle ×10",
+        "addedDate": "2026-11-01",
+        "expires": "3 Jan 2027, 10:00 (UTC+8)",
         "source": "gameta",
         "sourceUrl": "https://gameta.gg/petit-planet/codes/"
       }
@@ -52,6 +157,8 @@
     "reward": "Dough ×50",
     "addedDate": "2026-12-18",
     "expires": "December 24, 2026, 23:59 (UTC+8)",
+    "source": "game8",
+    "sourceUrl": "https://game8.co/games/Petit-Planet/archives/636577",
     "sources": [
       "Game8",
       "Gameta"
@@ -63,16 +170,163 @@
       "reward": "Dough ×50",
       "addedDate": "2026-12-18",
       "expires": "December 24, 2026, 23:59 (UTC+8)",
+      "source": "game8",
+      "sourceUrl": "https://game8.co/games/Petit-Planet/archives/636577",
       "sources": [
         "Game8",
         "Gameta"
       ]
     },
     {
-      "code": "PTPLCOZYGIFT",
-      "reward": "Curio Sea Whistle ×5",
-      "addedDate": "2026-12-11",
-      "expires": "January 5, 2027, 23:59 (UTC+8)",
+      "code": "PTPL1204WINX",
+      "reward": "Dough ×100 Raw Timber ×10",
+      "addedDate": "2026-12-12",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204PLANET",
+      "reward": "Dough ×100 Broken Seashell ×10",
+      "addedDate": "2026-12-12",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204MIRALA",
+      "reward": "Dough ×100 Broken Wood ×10",
+      "addedDate": "2026-12-12",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204LOOPY",
+      "reward": "Dough ×100 Iron Ore ×2",
+      "addedDate": "2026-12-12",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204LIFESIM",
+      "reward": "Stone ×8",
+      "addedDate": "2026-12-12",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204LIFE3",
+      "reward": "Quartz ×3",
+      "addedDate": "2026-12-12",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204GA",
+      "reward": "Dough ×100 Broken Wood ×10 Stone ×8",
+      "addedDate": "2026-12-06",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204SMURFS",
+      "reward": "Flamewood ×10 Dough ×100",
+      "addedDate": "2026-12-04",
+      "expires": "24 Feb 2027, 23:59 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204MUFFIN",
+      "reward": "Dough ×100 Broken Wood ×10",
+      "addedDate": "2026-12-04",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204COZY",
+      "reward": "Quartz ×3 Lucasprout ×60",
+      "addedDate": "2026-12-04",
+      "expires": "24 Feb 2027, 23:59 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204CHIITAN",
+      "reward": "Quartz ×2 Dough ×100",
+      "addedDate": "2026-12-04",
+      "expires": "No end date announced",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "EB6BZW2FK4YV",
+      "reward": "Sea Whistle ×1 Lucasprout ×60",
+      "addedDate": "2026-12-03",
+      "expires": "24 Feb 2027, 23:59 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "CUPTPL1204",
+      "reward": "Quartz ×1 Stone ×10 Dough ×100",
+      "addedDate": "2026-11-28",
+      "expires": "24 Feb 2027, 23:59 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPL1204",
+      "reward": "Curio Sea Whistle ×10",
+      "addedDate": "2026-11-01",
+      "expires": "3 Jan 2027, 10:00 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
       "sources": [
         "Gameta"
       ]
