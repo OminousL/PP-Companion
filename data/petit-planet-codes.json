@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23T00:00:00Z",
+  "sources": {
+    "game8": {
+      "status": "seed",
+      "label": "Game8",
+      "url": "https://game8.co/games/Petit-Planet/archives/636577",
+      "lastSuccessAt": null,
+      "count": 1
+    },
+    "gameta": {
+      "status": "seed",
+      "label": "Gameta",
+      "url": "https://gameta.gg/petit-planet/codes/",
+      "lastSuccessAt": null,
+      "count": 2
+    }
+  },
+  "sourceResults": {
+    "game8": [
+      {
+        "code": "9T7BHKY6WLQD",
+        "reward": "Dough ×50",
+        "addedDate": "2026-12-18",
+        "expires": "December 24, 2026, 23:59 (UTC+8)",
+        "source": "game8",
+        "sourceUrl": "https://game8.co/games/Petit-Planet/archives/636577"
+      }
+    ],
+    "gameta": [
+      {
+        "code": "9T7BHKY6WLQD",
+        "reward": "Dough ×50",
+        "addedDate": "2026-12-18",
+        "expires": "December 24, 2026, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
+      {
+        "code": "PTPLCOZYGIFT",
+        "reward": "Curio Sea Whistle ×5",
+        "addedDate": "2026-12-11",
+        "expires": "January 5, 2027, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      }
+    ]
+  },
+  "latest": {
+    "code": "9T7BHKY6WLQD",
+    "reward": "Dough ×50",
+    "addedDate": "2026-12-18",
+    "expires": "December 24, 2026, 23:59 (UTC+8)",
+    "sources": [
+      "Game8",
+      "Gameta"
+    ]
+  },
+  "codes": [
+    {
+      "code": "9T7BHKY6WLQD",
+      "reward": "Dough ×50",
+      "addedDate": "2026-12-18",
+      "expires": "December 24, 2026, 23:59 (UTC+8)",
+      "sources": [
+        "Game8",
+        "Gameta"
+      ]
+    },
+    {
+      "code": "PTPLCOZYGIFT",
+      "reward": "Curio Sea Whistle ×5",
+      "addedDate": "2026-12-11",
+      "expires": "January 5, 2027, 23:59 (UTC+8)",
+      "sources": [
+        "Gameta"
+      ]
+    }
+  ]
+}
