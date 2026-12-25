@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T01:30:37Z",
+  "updatedAt": "2026-12-25T07:37:27Z",
   "sources": {
     "game8": {
       "status": "stale",
@@ -14,8 +14,8 @@
       "status": "ok",
       "label": "Gameta",
       "url": "https://gameta.gg/petit-planet/codes/",
-      "lastSuccessAt": "2026-12-25T01:30:37Z",
-      "count": 15
+      "lastSuccessAt": "2026-12-25T07:37:27Z",
+      "count": 16
     }
   },
   "sourceResults": {
@@ -30,6 +30,14 @@
       }
     ],
     "gameta": [
+      {
+        "code": "QB6TGE3Q4R4V",
+        "reward": "Lucasprout ×40",
+        "addedDate": "2026-12-25",
+        "expires": "31 Dec 2026, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
       {
         "code": "PEPXMAS1225",
         "reward": "Lucasprout ×20 Green Sparkler ×2",
@@ -153,9 +161,9 @@
     ]
   },
   "latest": {
-    "code": "PEPXMAS1225",
-    "reward": "Lucasprout ×20 Green Sparkler ×2",
-    "addedDate": "2026-12-24",
+    "code": "QB6TGE3Q4R4V",
+    "reward": "Lucasprout ×40",
+    "addedDate": "2026-12-25",
     "expires": "31 Dec 2026, 23:59 (UTC+8)",
     "source": "gameta",
     "sourceUrl": "https://gameta.gg/petit-planet/codes/",
@@ -164,6 +172,17 @@
     ]
   },
   "codes": [
+    {
+      "code": "QB6TGE3Q4R4V",
+      "reward": "Lucasprout ×40",
+      "addedDate": "2026-12-25",
+      "expires": "31 Dec 2026, 23:59 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
     {
       "code": "PEPXMAS1225",
       "reward": "Lucasprout ×20 Green Sparkler ×2",
