@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T01:29:03Z",
+  "updatedAt": "2026-12-26T07:27:22Z",
   "sources": {
     "game8": {
       "status": "stale",
@@ -8,13 +8,13 @@
       "url": "https://game8.co/games/Petit-Planet/archives/636577",
       "lastSuccessAt": null,
       "count": 1,
-      "message": "Page loaded, but no code rows could be parsed; preserving previous snapshot"
+      "message": "Unexpectedly short response (0 chars)"
     },
     "gameta": {
       "status": "ok",
       "label": "Gameta",
       "url": "https://gameta.gg/petit-planet/codes/",
-      "lastSuccessAt": "2026-12-26T01:29:03Z",
+      "lastSuccessAt": "2026-12-26T07:27:22Z",
       "count": 16
     }
   },
