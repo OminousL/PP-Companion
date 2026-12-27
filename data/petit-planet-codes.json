@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T13:17:03Z",
+  "updatedAt": "2026-12-27T19:09:02Z",
   "sources": {
     "game8": {
       "status": "stale",
@@ -14,8 +14,8 @@
       "status": "ok",
       "label": "Gameta",
       "url": "https://gameta.gg/petit-planet/codes/",
-      "lastSuccessAt": "2026-12-27T13:17:03Z",
-      "count": 16
+      "lastSuccessAt": "2026-12-27T19:09:02Z",
+      "count": 17
     }
   },
   "sourceResults": {
@@ -30,6 +30,14 @@
       }
     ],
     "gameta": [
+      {
+        "code": "9ANAGW395R5Z",
+        "reward": "Lucasprout ×60",
+        "addedDate": "2026-12-27",
+        "expires": "14 Feb 2027, 23:59 (UTC+8)",
+        "source": "gameta",
+        "sourceUrl": "https://gameta.gg/petit-planet/codes/"
+      },
       {
         "code": "QB6TGE3Q4R4V",
         "reward": "Lucasprout ×40",
@@ -161,10 +169,10 @@
     ]
   },
   "latest": {
-    "code": "QB6TGE3Q4R4V",
-    "reward": "Lucasprout ×40",
-    "addedDate": "2026-12-25",
-    "expires": "31 Dec 2026, 23:59 (UTC+8)",
+    "code": "9ANAGW395R5Z",
+    "reward": "Lucasprout ×60",
+    "addedDate": "2026-12-27",
+    "expires": "14 Feb 2027, 23:59 (UTC+8)",
     "source": "gameta",
     "sourceUrl": "https://gameta.gg/petit-planet/codes/",
     "sources": [
@@ -172,6 +180,17 @@
     ]
   },
   "codes": [
+    {
+      "code": "9ANAGW395R5Z",
+      "reward": "Lucasprout ×60",
+      "addedDate": "2026-12-27",
+      "expires": "14 Feb 2027, 23:59 (UTC+8)",
+      "source": "gameta",
+      "sourceUrl": "https://gameta.gg/petit-planet/codes/",
+      "sources": [
+        "Gameta"
+      ]
+    },
     {
       "code": "QB6TGE3Q4R4V",
       "reward": "Lucasprout ×40",
