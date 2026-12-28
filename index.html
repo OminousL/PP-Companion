@@ -3581,11 +3581,12 @@ function loadTaskDefaults() {
                 });
                 if(!list.children.length)list.textContent='No matching specimens in this view.';
             }
+            function ppBackupKey(k){return typeof k==='string' && (k.startsWith('pp_') || k===COOKING_STORAGE_KEY) && k!==PP_MP_CACHE_KEY;}
             function exportCompanionBackup(){
-                const keys=[STORAGE_KEY,DEFAULTS_KEY,RESET_KEY,INGREDIENT_STORAGE_KEY,COOKING_STORAGE_KEY,MUSEUM_STORAGE_KEY,REDEMPTION_STORAGE_KEY,'pp_fertilizer_timer_v1'];const data={format:'Petit Planet Companion Backup',version:2,createdAt:new Date().toISOString(),storage:{}};keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.storage[k]=v;});
+                saveIngredients();saveCookingDishes();saveMuseumProgress();const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(ppBackupKey);const data={format:'Petit Planet Companion Backup',version:2,createdAt:new Date().toISOString(),storage:{}};keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.storage[k]=v;});
                 const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='petit-planet-companion-backup.json';a.click();URL.revokeObjectURL(url);
             }
-            function importCompanionBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data.storage||typeof data.storage!=='object')throw new Error('Invalid backup');if(!confirm('Import this backup and replace the matching saved companion data?'))return;Object.entries(data.storage).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});alert('Backup imported. The page will reload.');location.reload();}catch(e){alert('Could not import this backup: '+e.message);}};reader.readAsText(file);}
+            function importCompanionBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data.storage||typeof data.storage!=='object')throw new Error('Invalid backup');if(!confirm('Import this backup and replace the matching saved companion data?'))return;Object.entries(data.storage).forEach(([k,v])=>{if(ppBackupKey(k)&&typeof v==='string')localStorage.setItem(k,v);});alert('Backup imported. The page will reload.');location.reload();}catch(e){alert('Could not import this backup: '+e.message);}};reader.readAsText(file);}
             function resetCompanionData(){if(!confirm('This permanently clears tasks, ingredients, inventory, saved recipes, museum progress, and reminder dates from this browser. Export a backup first if you may want to restore them. Continue?'))return;[STORAGE_KEY,DEFAULTS_KEY,RESET_KEY,INGREDIENT_STORAGE_KEY,COOKING_STORAGE_KEY,MUSEUM_STORAGE_KEY,REDEMPTION_STORAGE_KEY,'pp_fertilizer_timer_v1'].forEach(k=>localStorage.removeItem(k));location.reload();}
 
             // Navigation helpers: remove legacy Undiscovered as a separate destination.
@@ -6419,54 +6420,49 @@ const PP_MANUAL_REFERENCE_OVERRIDES = {
         // 'Brown Crab': {image: 'https://cdn.miracleparade.com/icons/full/43091_Cre_2biobeach_putonghuangdaoxie_b.png'},
         'Cactus Fruit': {price: 2, category: 'fruit'},
         // 'Calico Koi': {image: 'https://cdn.miracleparade.com/icons/full/41001_Cre_3fish_sansejinli_b.png'},
-        'Clownfish': {
-            image: 'https://cdn.miracleparade.com/icons/full/41287_Cre_3fish_xiaochouyu_b.png',
-            starPrices: {2: 39}
-        },
+        // 'Clownfish': {image: 'https://cdn.miracleparade.com/icons/full/41287_Cre_3fish_xiaochouyu_b.png'},
         // 'Electric Blue Hermit Crab': {starPrices: {1: 60}},
-        'Emperor Angelfish': {starPrices: {2: 40}},
+        // 'Emperor Angelfish': {starPrices: {2: 40}},
         // 'Golden Threadfin Bream': {image: 'https://cdn.miracleparade.com/icons/full/41251_Cre_3fish_hongshanyu_b.png'},
-        'Goldfish': {
-            image: 'https://cdn.miracleparade.com/icons/full/41084_Cre_3fish_jiyu_b.png',
-            starPrices: {2: 18}
-        },
+        // 'Goldfish': {image: 'https://cdn.miracleparade.com/icons/full/41084_Cre_3fish_jiyu_b.png'},
         // 'Gold Leopard Dojo Loach': {image: 'https://cdn.miracleparade.com/icons/full/41088_Cre_3fish_tangguobandianqiu_b.png'},
         // 'Golden Puffer': {image: 'https://cdn.miracleparade.com/icons/full/41005_Cre_3fish_jinqiutun_b.png'},
         // 'Golden Pinecone Fish': {image: 'https://cdn.miracleparade.com/icons/full/41260_Cre_3fish_songqiuyu_b.png'},
-        'Golden Threadfin Bream': {starPrices: {2: 17}},
         // 'Golden Wonder Killifish': {image: 'https://cdn.miracleparade.com/icons/full/41021_Cre_3fish_huangjinjiang_b.png'},
         // 'Grass Carp': {image: 'https://cdn.miracleparade.com/icons/full/41002_Cre_3fish_caoyu_b.png'},
-        'Hermit Crab': {
-            image: 'https://cdn.miracleparade.com/icons/full/43007_Cre_2biobeach_jijuxie_b.png',
-            starPrices: {2: 27, 3: 32}
-        },
-        'Hooksnout Carp': {
-            image: 'https://cdn.miracleparade.com/icons/full/41061_Cre_3fish_makouyu_b.png',
-            starPrices: {2: 17}
-        },
-        // 'Kabuto Beetle': {starPrices: {1: 36, 2: 40, 3: 47}},
-        'Light\'s Bitterling': {starPrices: {1: 36, 2: 39}},
+        // 'Hermit Crab': {image: 'https://cdn.miracleparade.com/icons/full/43007_Cre_2biobeach_jijuxie_b.png'},
+        // 'Hooksnout Carp': {
+        //     image: 'https://cdn.miracleparade.com/icons/full/41061_Cre_3fish_makouyu_b.png',
+        //     starPrices: {2: 17}
+        // },
         // 'Mango': {price: 2},
         // 'Milkfish': {image: 'https://cdn.miracleparade.com/icons/full/41286_Cre_3fish_zhemuyu_b.png'},
         // 'Moon Crab': {image: 'https://cdn.miracleparade.com/icons/full/43036_Cre_2biobeach_shenglilimingxie_b.png'},
-        'Mosquitofish': {
-            image: 'https://cdn.miracleparade.com/icons/full/41006_Cre_3fish_shiwenyu_b.png',
-            starPrices: {2: 16, 3: 19}
-        },
-        'Piranha': {starPrices: {2: 17}},
+        // 'Mosquitofish': {
+        //     image: 'https://cdn.miracleparade.com/icons/full/41006_Cre_3fish_shiwenyu_b.png',
+        //     starPrices: {2: 17}
+        // },
         'Plum': {price: 2, category: 'fruit'},
-        'Pearl Oyster': {
-            image: 'https://cdn.miracleparade.com/icons/full/43029_Cre_2biobeach_zhubei_b.png',
-            starPrices: {3: 32}
-        },
+        // 'Pearl Oyster': {
+        //     image: 'https://cdn.miracleparade.com/icons/full/43029_Cre_2biobeach_zhubei_b.png',
+        //     starPrices: {3: 32}
+        // },
         // 'Phoenix Barb': {image: 'https://cdn.miracleparade.com/icons/full/41022_Cre_3fish_qingzhuyu_b.png'},
         // 'Red Tilapia': {image: 'https://cdn.miracleparade.com/icons/full/41020_Cre_3fish_caihongdiao_b.png'},
-        'Royal Cloak Scallop': {starPrices: {2: 71}},
         // 'Sea Urchin': {image: 'https://cdn.miracleparade.com/icons/full/43014_Cre_2biobeach_haidan_b.png'},
-        'Sea Pineapple': {starPrices: {2: 27}},
-        'Shiitake Mushroom': {price: 2, category: 'mushroom'},
+        'Shiitake Mushroom': {price: 20, category: 'mushroom'},
+        'Clownfish': {starPrices: {2:39}},
+        'Goldfish': {starPrices: {2:18}},
+        'Golden Threadfin Bream': {starPrices: {2:17}},
+        'Hermit Crab': {starPrices: {2:27,3:32}},
+        'Hooksnout Carp': {starPrices: {2:17}},
+        'Mosquitofish': {starPrices: {2:16,3:19}},
+        'Piranha': {starPrices: {2:17}},
+        'Pearl Oyster': {starPrices: {3:32}},
+        'Royal Cloak Scallop': {starPrices: {2:71}},
+        'Sea Pineapple': {starPrices: {2:27}},
         // 'Silver Pomfret': {image: 'https://cdn.miracleparade.com/icons/full/41254_Cre_3fish_yinchang_b.png'},
-        'Tomato': {image: 'https://cdn.miracleparade.com/icons/full/30220_Item_207CropRes_yibanfanqie_b.png'}
+        'Tomato': {image: 'https://cdn.miracleparade.com/icons/full/30220_Item_207CropRes_yibanfanqie_b.png'},
         // 'Tiger Prawn': {image: 'https://cdn.miracleparade.com/icons/full/43011_Cre_2biobeach_huwenduixia_b.png'},
         // 'Yellowfin Seabream': {image: 'https://cdn.miracleparade.com/icons/full/41303_Cre_3fish_huangjiaoli_b.png'},
         // 'Zebrafish': {image: 'https://cdn.miracleparade.com/icons/full/41081_Cre_3fish_feicuibanmayu_b.png'},
@@ -6526,6 +6522,7 @@ function ppApplyManualReferenceOverrides() {
             });
         }
     });
+    ingredients.forEach(item=>{if(item.category==='mushroom'){item.price=20;item.priceSource='Manual reference';}if(getItemTotalQuantity(item)>0)item.discovered=true;});
     Object.entries(PP_MANUAL_REFERENCE_OVERRIDES.dishes || {}).forEach(([name, data]) => {
         const dish = (cookingDishes || []).find(x => ppNorm(x.name) === ppNorm(name));
         if (!dish || !data) return;
@@ -6585,16 +6582,18 @@ const PP_KNOWN_MISASSIGNED_IMAGE_NAMES = new Set([
     'Crimson Tip','Dark Bee','Elephant Hawk Moth','Firefly','Ground Beetle','Honey Bee',
     'Honeypot Ant','Indigo Beetle','Jade Baron','Kabuto Beetle','Mantis','Redbase Jezebel',
     'Satin Moth','Scarlet Skimmer','Silk Moth','Sixbar Swordtail','Squeaking Silkmoth',
-    'Tomato','Unicolored Scarab Beetle','Yellow-Headed Yellowjacket'
+    'Clownfish','Goldfish','Hermit Crab','Hooksnout Carp','Mosquitofish','Pearl Oyster','Calico Koi','Forest Caterpillar Hunter','Tomato','Unicolored Scarab Beetle','Yellow-Headed Yellowjacket'
 ].map(ppNorm));
 function ppClearKnownMisassignedImages() {
+    const marker="pp_image_cleanup_v3"; if(localStorage.getItem(marker))return false;
+    localStorage.setItem(marker,"1");
     let changed = false;
     const manual = PP_MANUAL_REFERENCE_OVERRIDES.ingredients || {};
     (ingredients || []).forEach(item => {
         if (!PP_KNOWN_MISASSIGNED_IMAGE_NAMES.has(ppNorm(item.name))) return;
         const override = Object.entries(manual).find(([name]) => ppNorm(name) === ppNorm(item.name))?.[1];
         if (override?.image) return;
-        if (/cdn\.miracleparade\.com\/icons\//i.test(String(item.image || ''))) {
+        if (item.image) {
             item.image = '';
             changed = true;
         }
@@ -6609,6 +6608,7 @@ loadIngredients = function(...args) {
     ppCleanOmnidexOnce();
     ppApplyManualReferenceOverrides();
     ppClearKnownMisassignedImages();
+    saveIngredients();
     return result;
 };
 const ppOriginalLoadCookingDishes = loadCookingDishes;
@@ -7614,26 +7614,10 @@ if (typeof calculateCookingProfit === 'function') {
 
     /* Avoid parsing and rewriting a very large localStorage cache on every visit.
        Price sync runs in the background so the page can render immediately. */
-    syncMiracleParadeReferenceData=async function(){
-        try{localStorage.removeItem(PP_MP_CACHE_KEY);}catch(e){}
-        if(!window.__ppMarketPriceRefreshStarted){
-            window.__ppMarketPriceRefreshStarted=true;
-            setTimeout(async()=>{
-                try{
-                    const response=await fetch(`${PP_MP_API}/export`,{headers:{Accept:'application/json'}});
-                    if(!response.ok)throw new Error(`Reference API returned ${response.status}`);
-                    const map=ppBuildReferenceMap(await response.json());
-                    if(!Object.keys(map).length)return;
-                    ppApplyReferenceMap(map);
-                    if(typeof ppApplyManualReferenceOverrides==='function')ppApplyManualReferenceOverrides();
-                    saveIngredients();
-                    renderAllIngredients();
-                    renderAllCookingDisplays();
-                    renderMuseumTracker();
-                }catch(error){console.warn('Background Miracle Parade price refresh failed:',error);}
-            },0);
-        }
-        return {count:0,cached:true};
+    syncMiracleParadeReferenceData=async function(){return {count:0,cached:true};};
+    window.ppPullReferenceData=async function(){
+        const button=document.getElementById('pp-pull-reference');button.disabled=true;
+        try{const response=await fetch(`${PP_MP_API}/export`,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('HTTP '+response.status);const map=ppBuildReferenceMap(await response.json());if(!Object.keys(map).length)throw Error('Empty reference data');const count=ppApplyReferenceMap(map);ppApplyManualReferenceOverrides();saveIngredients();saveCookingDishes();renderAllIngredients();renderAllCookingDisplays();renderMuseumTracker();alert('Updated reference prices for '+count+' existing items. Saved quantities retained.');}catch(e){alert('Reference update failed: '+e.message);}finally{button.disabled=false;}
     };
 
     /* One shared ingredient-artwork helper serves Omnidex, Inventory and Omni-Gallery.
@@ -7947,7 +7931,7 @@ if (typeof calculateCookingProfit === 'function') {
         if(!item)return false;
         const category=String(item.category||'').trim().toLowerCase();
         const creatureCategory=/^(fish|seafood|aquatic|sea creature|sea creatures)$/.test(category);
-        return item.hasStarVariants===true||creatureCategory||isAquariumCreature(item);
+        return item.hasStarVariants===true||creatureCategory||isAquariumCreature(item)||isInsectoriumCreature(item);
     };
     isInventoryCreature = function(item){return !!item&&!isInsectoriumCreature(item)&&hasCreatureStarVariants(item);};
     getItemStarPrice = function(item,star){
@@ -8023,7 +8007,7 @@ if (typeof calculateCookingProfit === 'function') {
             item.inventoryByStar=item.inventoryByStar||{1:0,2:0,3:0};
             item.inventoryByStar[star]=Math.max(0,Number(item.inventoryByStar[star])||0)+quantity;
         }else item.quantity=Math.max(0,Number(item.quantity)||0)+quantity;
-        saveIngredients();if(input)input.value='';if(quantityInput)quantityInput.value=1;
+        item.discovered=true;saveIngredients();if(input)input.value='';if(quantityInput)quantityInput.value=1;
         renderInventory();refreshInventoryCookingDisplays();
     };
 
@@ -8034,16 +8018,24 @@ if (typeof calculateCookingProfit === 'function') {
         else{item.inventoryByStar=item.inventoryByStar||{1:0,2:0,3:0};item.inventoryByStar[star]=quantity;}
         saveIngredients();renderInventory();refreshInventoryCookingDisplays();return true;
     }
+    function ppAverageStarPrice(item){const known=[1,2,3].map(n=>getItemStarPrice(item,n)).filter(v=>v!=null);return known.length?Math.round(known.reduce((a,b)=>a+b,0)/known.length):null;}
     function ppInventoryQuantityControl(item,star,quantity,label){
-        const wrap=document.createElement('div');wrap.className='pp-inventory-quantity-row';
-        const name=document.createElement('span');name.className='pp-inventory-quantity-label';name.textContent=label;
-        const minus=document.createElement('button');minus.type='button';minus.className='secondary pp-inventory-step';minus.textContent='−';minus.title=`Decrease ${label}`;minus.setAttribute('aria-label',`Decrease ${item.name} ${label}`);
-        const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.inputMode='numeric';input.value=String(quantity);input.className='pp-inventory-quantity-input';input.setAttribute('aria-label',`${item.name} ${label} quantity`);
-        const plus=document.createElement('button');plus.type='button';plus.className='secondary pp-inventory-step';plus.textContent='+';plus.title=`Increase ${label}`;plus.setAttribute('aria-label',`Increase ${item.name} ${label}`);
-        minus.addEventListener('click',()=>ppSetInventoryQuantity(item,star,Math.max(0,(Number(input.value)||0)-1)));
-        plus.addEventListener('click',()=>ppSetInventoryQuantity(item,star,(Number(input.value)||0)+1));
-        input.addEventListener('change',()=>{if(!ppSetInventoryQuantity(item,star,input.value))input.value=String(quantity);});
-        wrap.append(name,minus,input,plus);return wrap;
+        const row=document.createElement('div');row.className='pp-inventory-quantity-row pp-inventory-compact-line';
+        const text=document.createElement('span');text.className='pp-inventory-quantity-label pp-inventory-compact-label';text.textContent=(star==='base'?'':star+'★: ')+quantity+' owned · '+label.split('·').pop().trim();
+        const button=(name,cls)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=name;return b;};
+        const edit=button('Edit','pp-inventory-compact-edit'),minus=button('−','pp-inventory-step'),plus=button('+','pp-inventory-step'),save=button('✓','pp-inventory-save-check');
+        const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.value=quantity;input.className='pp-inventory-quantity-input pp-inventory-compact-input';input.setAttribute('aria-label',item.name+' '+star+' quantity');
+        const toggle=on=>{text.hidden=edit.hidden=on;[minus,input,plus,save].forEach(el=>el.hidden=!on);if(on)input.focus();};
+        edit.onclick=()=>toggle(true);minus.onclick=()=>input.value=Math.max(0,Number(input.value)-1);plus.onclick=()=>input.value=Number(input.value)+1;
+        save.onclick=()=>{if(input.value===''||!Number.isSafeInteger(Number(input.value))||Number(input.value)<0){alert('Enter a non-negative whole quantity.');return;}item.discovered=true;ppSetInventoryQuantity(item,star,input.value);};
+        input.onkeydown=e=>{if(e.key==='Enter')save.click();if(e.key==='Escape'){input.value=quantity;toggle(false);}};
+        row.append(text,edit,minus,input,plus,save);toggle(false);return row;
+    }
+    function ppMissingStarControls(item){
+        const missing=[1,2,3].filter(n=>!(Number(item.inventoryByStar?.[n])>0));if(!missing.length)return null;
+        const wrap=document.createElement('div'),toggle=document.createElement('button'),panel=document.createElement('div');toggle.type='button';toggle.className='pp-inventory-compact-edit';toggle.textContent='+ Add missing stars';panel.hidden=true;
+        const inputs=missing.map(n=>{const label=document.createElement('label');label.textContent=n+'★ ';const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.placeholder='Quantity';input.style.width='85px';label.append(input);panel.append(label);return [n,input];});
+        const save=document.createElement('button');save.type='button';save.textContent='✓ Save';save.className='secondary';save.onclick=()=>{if(inputs.some(([n,i])=>i.value!==''&&(!Number.isSafeInteger(Number(i.value))||Number(i.value)<0))){alert('Enter whole quantities.');return;}item.inventoryByStar ||= {1:0,2:0,3:0};inputs.forEach(([n,i])=>{if(Number(i.value)>0)item.inventoryByStar[n]=Number(i.value);});item.discovered=true;saveIngredients();renderInventory();refreshInventoryCookingDisplays();};panel.append(save);toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.textContent=panel.hidden?'+ Add missing stars':'− Cancel';};wrap.append(toggle,panel);return wrap;
     }
 
     editInventoryQuantity = function(id){
@@ -8094,16 +8086,17 @@ if (typeof calculateCookingProfit === 'function') {
             const title=document.createElement('h3');title.textContent=item.name;card.appendChild(title);
             if(hasCreatureStarVariants(item)){
                 if(Number(item.quantity)>0){const price=getItemBaseSaleValue(item);card.appendChild(ppInventoryQuantityControl(item,'base',Number(item.quantity)||0,`No star · ${price==null?'price unknown':price+' 🪙 each'}`));}
-                [1,2,3].forEach(star=>{const price=getItemStarPrice(item,star);const q=Math.max(0,Number(item.inventoryByStar?.[star])||0);card.appendChild(ppInventoryQuantityControl(item,String(star),q,`${star}★ · ${price==null?'price not recorded':price+' 🪙 each'}`));});
+                [1,2,3].forEach(star=>{const price=getItemStarPrice(item,star);const q=Math.max(0,Number(item.inventoryByStar?.[star])||0);if(q)card.appendChild(ppInventoryQuantityControl(item,String(star),q,`${star}★ · ${price==null?'price not recorded':price+' 🪙 each'}`));});
             }else{
                 const price=getItemBaseSaleValue(item);
                 card.appendChild(ppInventoryQuantityControl(item,'base',getItemTotalQuantity(item),`${price==null?'Price not recorded':price+' 🪙 each'}`));
                 if(STORE_ONLY_INGREDIENTS.has(String(item.name).toLowerCase())){const note=document.createElement('p');note.textContent='Store purchase · 10 🪙 each';card.appendChild(note);}
             }
+            if(hasCreatureStarVariants(item)){const avg=ppAverageStarPrice(item);const line=document.createElement('p');line.className='pp-average-star-price';line.textContent='Average price: '+(avg==null?'Not recorded':avg+' 🪙');card.append(line);const missing=ppMissingStarControls(item);if(missing)card.append(missing);}
             const actions=document.createElement('div');actions.className='inventory-item-actions';
             const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Set quantities';edit.addEventListener('click',()=>editInventoryQuantity(item.id));
             const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='Clear quantity';clear.addEventListener('click',()=>{if(!confirm(`Clear all ${item.name} inventory quantities?`))return;item.quantity=0;item.inventoryByStar={1:0,2:0,3:0};saveIngredients();renderInventory();refreshInventoryCookingDisplays();});
-            actions.append(edit,clear);card.appendChild(actions);fragment.appendChild(card);
+            actions.append(clear);card.appendChild(actions);fragment.appendChild(card);
         });
         grid.appendChild(fragment);
     };
@@ -8130,7 +8123,7 @@ if (typeof calculateCookingProfit === 'function') {
                 const prices=[1,2,3].map(star=>getItemStarPrice(item,star));
                 [1,2,3].forEach((star,index)=>{const line=document.createElement('p');line.className='ingredient-price';line.textContent=`${star}★: ${prices[index]==null?'Not recorded':prices[index]+' 🪙'}`;card.appendChild(line);});
                 const known=prices.filter(value=>value!=null);
-                const average=known.length?Math.round(known.reduce((sum,value)=>sum+value,0)/known.length):null;
+                const average=ppAverageStarPrice(item);
                 const avgLine=document.createElement('p');avgLine.className='ingredient-price pp-average-star-price';avgLine.textContent=average==null?'Average price: Not recorded':`Average price: ${average} 🪙`;card.appendChild(avgLine);
             }else{
                 const price=getItemBaseSaleValue(item);const line=document.createElement('p');line.className='ingredient-price';line.textContent=price==null?'Selling price: Unknown':`Selling price: ${price} 🪙`;card.appendChild(line);
@@ -8315,53 +8308,6 @@ if (typeof calculateCookingProfit === 'function') {
   };
 
   // Compact inline quantity rows: show only owned star tiers and edit the number in place.
-  const originalRenderInventory = renderInventory;
-  renderInventory = function() {
-    originalRenderInventory();
-    document.querySelectorAll('#inventory-list .ingredient-card').forEach(card=>{
-      const isCreature=!!card.querySelector('.pp-inventory-quantity-row input[aria-label*="★"]');
-      card.querySelectorAll('.pp-inventory-quantity-row').forEach(row=>{
-        const input=row.querySelector('input[type="number"]');
-        const label=row.querySelector('.pp-inventory-quantity-label');
-        const buttons=[...row.querySelectorAll('button')];
-        if(!input||!label)return;
-        const quantity=Math.max(0,Number(input.value)||0);
-        const originalLabel=label.textContent.trim();
-        const starMatch=originalLabel.match(/^([123])★/);
-        if(isCreature && !starMatch && /No star/i.test(originalLabel)){row.remove();return;}
-        if(isCreature && starMatch && quantity===0){row.remove();return;}
-        row.classList.add('pp-inventory-compact-line');
-        label.classList.add('pp-inventory-compact-label');
-        label.textContent=starMatch?`${starMatch[1]}★: ${quantity} owned · ${originalLabel.split('·').slice(1).join('·').trim()}`:`${quantity} owned · ${originalLabel.replace(/^Price not recorded/i,'Price not recorded').trim()}`;
-        input.classList.add('pp-inventory-compact-input');
-        input.hidden=true;
-        // Editing controls are installed by the final inventory renderer.
-        if(buttons[0])buttons[0].title='Decrease by one';
-        if(buttons[1])buttons[1].title='Increase by one';
-      });
-      const actionWrap=card.querySelector('.inventory-item-actions');
-      const actionButtons=actionWrap?[...actionWrap.querySelectorAll('button')]:[];
-      actionButtons.forEach(button=>{
-        if(/set quantities/i.test(button.textContent))button.remove();
-        else if(/clear quantity/i.test(button.textContent))button.textContent='Clear Quantities';
-      });
-      const itemName=card.querySelector('h3')?.textContent||'';
-      const record=(ingredients||[]).find(item=>String(item.name)===itemName);
-      if(isCreature && record && Number(record.quantity)>0){
-        const note=document.createElement('p');
-        note.className='small pp-legacy-star-note';
-        note.textContent=`${Number(record.quantity)} legacy quantity not assigned to a star tier.`;
-        card.insertBefore(note,actionWrap||null);
-        if(actionWrap){
-          const assign=document.createElement('button');
-          assign.type='button';assign.className='secondary';assign.textContent='Assign Star Quantities';
-          assign.addEventListener('click',()=>editInventoryQuantity(record.id));
-          actionWrap.insertBefore(assign,actionWrap.firstChild);
-        }
-      }
-    });
-  };
-
   // Make the bulk editor creature-aware if it is opened from another control in a future update.
   const originalEditInventoryQuantity=editInventoryQuantity;
   editInventoryQuantity=function(id){
@@ -8559,69 +8505,6 @@ if (typeof calculateCookingProfit === 'function') {
 
   // Rebuild each inline inventory edit control so +/- only changes the draft.
   // A single checkmark commits the final value.
-  const previousRenderInventory=renderInventory;
-  renderInventory=function(){
-    previousRenderInventory();
-    document.querySelectorAll('#inventory-list .ingredient-card').forEach(card=>{
-      const itemName=card.querySelector('h3')?.textContent?.trim()||'';
-      const item=(ingredients||[]).find(entry=>String(entry.name)===itemName);
-      if(!item)return;
-      const creature=hasCreatureStarVariants(item);
-      card.querySelectorAll('.pp-inventory-quantity-row').forEach(row=>{
-        const oldInput=row.querySelector('input[type="number"]');
-        const label=row.querySelector('.pp-inventory-quantity-label');
-        if(!oldInput||!label)return;
-        const starMatch=label.textContent.trim().match(/^([123])★/);
-        const star=creature&&starMatch?Number(starMatch[1]):'base';
-
-        // Clone to remove earlier blur/change handlers that committed too soon.
-        const input=oldInput.cloneNode(true);
-        input.hidden=true;
-        oldInput.replaceWith(input);
-        const stepButtons=[...row.querySelectorAll('button.pp-inventory-step')];
-        const steps=stepButtons.map((old,index)=>{
-          const fresh=old.cloneNode(true);
-          old.replaceWith(fresh);
-          fresh.hidden=true;
-          fresh.addEventListener('click',()=>{
-            const current=Math.max(0,Number(input.value)||0);
-            input.value=String(Math.max(0,current+(index===0?-1:1)));
-          });
-          return fresh;
-        });
-        row.querySelectorAll('button.pp-inventory-compact-edit,button.pp-inventory-save-check').forEach(button=>button.remove());
-        const edit=document.createElement('button');
-        edit.type='button';edit.className='pp-inventory-compact-edit';edit.textContent='Edit';
-        const save=document.createElement('button');
-        save.type='button';save.className='pp-inventory-save-check';save.textContent='✓';
-        save.title='Save quantity';save.setAttribute('aria-label','Save quantity');
-        save.hidden=true;
-        edit.addEventListener('click',()=>{
-          edit.hidden=true;label.hidden=true;input.hidden=false;
-          steps.forEach(button=>button.hidden=false);save.hidden=false;
-          input.focus();input.select();
-        });
-        const commit=()=>{
-          const value=Number(input.value);
-          if(!Number.isSafeInteger(value)||value<0){alert('Quantity must be a non-negative whole number.');input.focus();return;}
-          if(creature&&star!=='base'){
-            item.inventoryByStar=item.inventoryByStar||{1:0,2:0,3:0};
-            item.inventoryByStar[star]=value;
-          }else item.quantity=value;
-          saveIngredients();
-          refreshInventoryCookingDisplays();
-          renderInventory();
-        };
-        save.addEventListener('click',commit);
-        input.addEventListener('keydown',event=>{
-          if(event.key==='Enter'){event.preventDefault();commit();}
-          if(event.key==='Escape'){event.preventDefault();renderInventory();}
-        });
-        row.append(edit,save);
-      });
-    });
-  };
-
   // Keep the Omnidex star-tier price lines regular weight; average remains bold.
   const previousRenderIngredients=renderIngredients;
   renderIngredients=function(){
@@ -8674,5 +8557,5 @@ if (typeof calculateCookingProfit === 'function') {
 })();
 </script>
 
-</body>
+<script>document.addEventListener("DOMContentLoaded",()=>{const reset=document.querySelector('button[onclick="resetCompanionData()"]');if(reset){const b=document.createElement("button");b.id="pp-pull-reference";b.type="button";b.className=reset.className;b.textContent="Pull Reference Updates";b.onclick=window.ppPullReferenceData;reset.before(b);}});</script></body>
 </html>
