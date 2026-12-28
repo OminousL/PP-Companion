@@ -8367,5 +8367,239 @@ if (typeof calculateCookingProfit === 'function') {
 })();
 </script>
 
+
+<script id="pp-dec28-followup-refinements">
+(function(){
+  'use strict';
+
+  // Lucky Lodes is one daily action, not three separate checkboxes.
+  const oldNeighborInfo = ppGetNeighborTaskInfo;
+  ppGetNeighborTaskInfo = function(taskText){
+    const text=String(taskText||'').trim();
+    if(/^Lucky Lodes with Rebella(?: \(\d+\))?$/i.test(text)) return {neighbor:'Rebella',kind:'lucky'};
+    return oldNeighborInfo(taskText);
+  };
+  if(Array.isArray(TASK_GROUPS.high)){
+    TASK_GROUPS.high=TASK_GROUPS.high.filter(text=>!/^Lucky Lodes with Rebella \([23]\)$/i.test(String(text)));
+    if(!TASK_GROUPS.high.some(text=>/^Lucky Lodes with Rebella$/i.test(String(text)))) {
+      TASK_GROUPS.high=TASK_GROUPS.high.map(text=>/^Lucky Lodes with Rebella \(1\)$/i.test(String(text))?'Lucky Lodes with Rebella':text);
+      if(!TASK_GROUPS.high.some(text=>/^Lucky Lodes with Rebella$/i.test(String(text)))) TASK_GROUPS.high.push('Lucky Lodes with Rebella');
+    } else TASK_GROUPS.high=TASK_GROUPS.high.filter(text=>!/^Lucky Lodes with Rebella \(1\)$/i.test(String(text)));
+  }
+
+  function migrateLuckyLodes(){
+    if(!Array.isArray(state.daily))return;
+    const matches=state.daily.filter(task=>/^Lucky Lodes with Rebella(?: \([123]\))?$/i.test(String(task.text||'')));
+    if(matches.length){
+      const keeper=matches.find(task=>/^Lucky Lodes with Rebella(?: \(1\))?$/i.test(String(task.text||'')))||matches[0];
+      keeper.text='Lucky Lodes with Rebella';
+      keeper.completed=matches.some(task=>!!task.completed);
+      matches.forEach(task=>{if(task!==keeper)state.daily=state.daily.filter(entry=>entry!==task);});
+      saveState();
+    }
+  }
+
+  // Use the requested single icon/action per neighbor, including the new Lucky Lodes task.
+  ppCreateNeighborCard = function(neighbor,tasks){
+    const row=document.createElement('div');row.className='pp-neighbor-card';
+    const name=document.createElement('span');name.className='pp-neighbor-name';
+    name.appendChild(ppTaskNameNode(neighbor,PP_NEIGHBOR_LINKS[neighbor]||null));
+    const actions=document.createElement('div');actions.className='pp-neighbor-actions';
+    const ordered=[];
+    ['chat','gift','expedition','lucky','plushie','hat','eat'].forEach(kind=>{
+      tasks.filter(task=>ppGetNeighborTaskInfo(task.text)?.kind===kind).forEach(task=>ordered.push({task,kind}));
+    });
+    const symbols={chat:'💬',gift:'🎁',expedition:'🧭',lucky:'🪨',plushie:'🧸',hat:'👒',eat:'🍽️'};
+    const labels={chat:'Chat',gift:'Gift',expedition:'Msafiri’s expedition',lucky:'Lucky Lodes',plushie:'Medowlyn’s plushie exchange',hat:'Purchase Dorjelang’s hat',eat:'Have meal'};
+    ordered.forEach(({task,kind})=>actions.appendChild(ppCreateTaskDot(task,symbols[kind],`${neighbor}: ${labels[kind]}`)));
+    const progress=document.createElement('span');progress.className='pp-task-cluster-progress';
+    row.append(name,progress,actions);
+    if(tasks.length && tasks.every(task=>task.completed))row.classList.add('completed');
+    return row;
+  };
+
+  // Refresh task group styling immediately after a checkbox is toggled.
+  const previousSetTaskCompleted=ppSetTaskCompleted;
+  ppSetTaskCompleted=function(task,completed){
+    previousSetTaskCompleted(task,completed);
+    renderDailyTasks();
+  };
+
+  // En-dash typography and P1/P2/P3 plot labels.
+  const previousClusterTitles=window.ppCreateTaskClusterWithTitles;
+  window.ppCreateTaskClusterWithTitles=function(label,tasks,symbols,titles,url,className){
+    if(label==='Manage Farm and Crops') symbols=['P1','P2','P3'];
+    if(label==='Miracle Feast') titles=titles.map(value=>String(value).replace(/—/g,'–'));
+    return previousClusterTitles(label,tasks,symbols,titles,url,className);
+  };
+
+  // Add completed state to grouped clusters once every circle is checked.
+  const previousRenderDailyTasks=renderDailyTasks;
+  renderDailyTasks=function(){
+    previousRenderDailyTasks();
+    document.querySelectorAll('#daily-list .pp-task-cluster, #daily-list .pp-neighbor-card').forEach(row=>{
+      const checks=[...row.querySelectorAll('.pp-task-dot input[type="checkbox"]')];
+      if(checks.length && checks.every(check=>check.checked))row.classList.add('completed');
+      else row.classList.remove('completed');
+    });
+    const high=document.querySelector('#daily-list .task-group-high');
+    const legend=high?.querySelector('.pp-neighbor-legend');
+    if(high&&legend)high.appendChild(legend);
+  };
+
+  // One concise legend at the bottom of High Priority, just before Medium Priority.
+  const previousRenderDailyTasksForLegend=renderDailyTasks;
+  renderDailyTasks=function(){
+    previousRenderDailyTasksForLegend();
+    const high=document.querySelector('#daily-list .task-group-high');
+    if(!high)return;
+    let legend=high.querySelector('.pp-neighbor-legend');
+    if(!legend){legend=document.createElement('div');legend.className='pp-neighbor-legend';legend.setAttribute('aria-label','Neighbor task icon legend');}
+    legend.replaceChildren();
+    [
+      '💬 Chat','🎁 Gift','🧭 Msafiri’s expedition','🪨 Lucky Lodes',
+      '🧸 Medowlyn’s plushie exchange','👒 Purchase Dorjelang’s hat','🍽️ Have meal'
+    ].forEach(value=>{const span=document.createElement('span');span.textContent=value;legend.appendChild(span);});
+    high.appendChild(legend);
+  };
+
+  // Compact task-circle delete controls so they cannot be mistaken for the checkboxes.
+  const style=document.createElement('style');
+  style.id='pp-dec28-followup-refinements-style';
+  style.textContent=`
+    .pp-task-cluster.completed .pp-task-cluster-title,
+    .pp-neighbor-card.completed .pp-neighbor-name{
+      text-decoration:line-through!important;
+      opacity:.62!important;
+    }
+    .pp-task-cluster.completed .pp-task-cluster-title a,
+    .pp-neighbor-card.completed .pp-neighbor-name a{text-decoration:line-through!important}
+    .pp-task-dot-wrap{gap:9px!important}
+    .pp-task-dot-remove{opacity:0!important;pointer-events:none!important;min-width:17px!important;width:17px!important;height:22px!important;padding:0!important;margin-left:3px!important}
+    .pp-task-dot-wrap:hover .pp-task-dot-remove,
+    .pp-task-dot-wrap:focus-within .pp-task-dot-remove{opacity:.75!important;pointer-events:auto!important}
+    .pp-neighbor-legend{margin-top:12px!important}
+    .pp-inventory-compact-edit{
+      background:transparent!important;border:0!important;box-shadow:none!important;
+      color:#d98a79!important;padding:2px 4px!important;min-width:0!important;
+      font-size:.78rem!important;font-weight:500!important;text-decoration:underline;
+    }
+    .pp-inventory-save-check{
+      background:transparent!important;border:0!important;box-shadow:none!important;
+      color:var(--accent,#e9a17f)!important;padding:2px 7px!important;min-width:0!important;
+      font-size:1.05rem!important;font-weight:700!important;
+    }
+    .pp-inventory-compact-input::-webkit-outer-spin-button,
+    .pp-inventory-compact-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .pp-inventory-compact-input{-moz-appearance:textfield!important;appearance:textfield!important}
+    .ingredient-price.pp-star-tier-price{font-weight:400!important}
+    .ingredient-price.pp-average-star-price{font-weight:700!important}
+  `;
+  document.head.appendChild(style);
+
+  // Rebuild each inline inventory edit control so +/- only changes the draft.
+  // A single checkmark commits the final value.
+  const previousRenderInventory=renderInventory;
+  renderInventory=function(){
+    previousRenderInventory();
+    document.querySelectorAll('#inventory-list .ingredient-card').forEach(card=>{
+      const itemName=card.querySelector('h3')?.textContent?.trim()||'';
+      const item=(ingredients||[]).find(entry=>String(entry.name)===itemName);
+      if(!item)return;
+      const creature=hasCreatureStarVariants(item);
+      card.querySelectorAll('.pp-inventory-quantity-row').forEach(row=>{
+        const oldInput=row.querySelector('input[type="number"]');
+        const label=row.querySelector('.pp-inventory-quantity-label');
+        if(!oldInput||!label)return;
+        const starMatch=label.textContent.trim().match(/^([123])★/);
+        const star=creature&&starMatch?Number(starMatch[1]):'base';
+
+        // Clone to remove earlier blur/change handlers that committed too soon.
+        const input=oldInput.cloneNode(true);
+        input.hidden=true;
+        oldInput.replaceWith(input);
+        const stepButtons=[...row.querySelectorAll('button.pp-inventory-step')];
+        const steps=stepButtons.map((old,index)=>{
+          const fresh=old.cloneNode(true);
+          old.replaceWith(fresh);
+          fresh.hidden=true;
+          fresh.addEventListener('click',()=>{
+            const current=Math.max(0,Number(input.value)||0);
+            input.value=String(Math.max(0,current+(index===0?-1:1)));
+          });
+          return fresh;
+        });
+        row.querySelectorAll('button.pp-inventory-compact-edit,button.pp-inventory-save-check').forEach(button=>button.remove());
+        const edit=document.createElement('button');
+        edit.type='button';edit.className='pp-inventory-compact-edit';edit.textContent='Edit';
+        const save=document.createElement('button');
+        save.type='button';save.className='pp-inventory-save-check';save.textContent='✓';
+        save.title='Save quantity';save.setAttribute('aria-label','Save quantity');
+        save.hidden=true;
+        edit.addEventListener('click',()=>{
+          edit.hidden=true;label.hidden=true;input.hidden=false;
+          steps.forEach(button=>button.hidden=false);save.hidden=false;
+          input.focus();input.select();
+        });
+        const commit=()=>{
+          const value=Number(input.value);
+          if(!Number.isSafeInteger(value)||value<0){alert('Quantity must be a non-negative whole number.');input.focus();return;}
+          if(creature&&star!=='base'){
+            item.inventoryByStar=item.inventoryByStar||{1:0,2:0,3:0};
+            item.inventoryByStar[star]=value;
+          }else item.quantity=value;
+          saveIngredients();
+          refreshInventoryCookingDisplays();
+          renderInventory();
+        };
+        save.addEventListener('click',commit);
+        input.addEventListener('keydown',event=>{
+          if(event.key==='Enter'){event.preventDefault();commit();}
+          if(event.key==='Escape'){event.preventDefault();renderInventory();}
+        });
+        row.append(edit,save);
+      });
+    });
+  };
+
+  // Keep the Omnidex star-tier price lines regular weight; average remains bold.
+  const previousRenderIngredients=renderIngredients;
+  renderIngredients=function(){
+    previousRenderIngredients();
+    document.querySelectorAll('#ingredient-grid .ingredient-card').forEach(card=>{
+      card.querySelectorAll('.ingredient-price').forEach(line=>{
+        if(/^[123]★:/.test(line.textContent.trim()))line.classList.add('pp-star-tier-price');
+        if(/^Average price:/i.test(line.textContent.trim()))line.classList.add('pp-average-star-price');
+      });
+      const heading=card.querySelector('h3');
+      const item=(ingredients||[]).find(entry=>String(entry.name)===String(heading?.textContent||'').trim());
+      const actions=card.querySelector('.omnidex-actions');
+      const oldButton=actions&&[...actions.querySelectorAll('button')].find(button=>/^(Mark Discovered|Mark Undiscovered)$/i.test(button.textContent.trim()));
+      if(!item||!oldButton)return;
+      const button=oldButton.cloneNode(true);
+      oldButton.replaceWith(button);
+      button.addEventListener('click',()=>{
+        item.discovered=!item.discovered;
+        saveIngredients();
+        button.textContent=item.discovered?'Mark Undiscovered':'Mark Discovered';
+        let badge=card.querySelector('.ingredient-status');
+        if(item.discovered){if(badge)badge.remove();}
+        else{
+          if(!badge){badge=document.createElement('span');badge.className='ingredient-status';heading.insertAdjacentElement('afterend',badge);}
+          badge.textContent='Undiscovered';
+        }
+      });
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    migrateLuckyLodes();
+    renderDailyTasks();
+    renderInventory();
+    renderIngredients();
+  });
+})();
+</script>
+
 </body>
 </html>
