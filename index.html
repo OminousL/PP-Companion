@@ -940,9 +940,9 @@
                 <div class="card section-card add-task-card pp-collapse-shell">
                     <details class="settings-details compact-tool-details">
                         <summary>➕ Add Task</summary>
-                        <div class="pp-collapse-content"><div class="flex" style="padding-top:8px; border-bottom: 1px solid rgba(120, 120, 120, .2);">
-                            <input id="daily-input" placeholder="Enter a task..." aria-label="New task" style="margin: 5px 0 20px;">
-                            <select id="daily-task-group" aria-label="Choose task section" style="margin: 5px 0 20px;">
+                        <div class="pp-collapse-content"><div class="flex" style="padding-top:0;">
+                            <input id="daily-input" placeholder="Enter a task..." aria-label="New task" style="margin: 0 0 8px;">
+                            <select id="daily-task-group" aria-label="Choose task section" style="margin: 0 0 8px;">
                                 <option value="immediate">⚡ Immediately</option>
                                 <option value="event">❄️ Event Tasks</option>
                                 <option value="high">⭐ High Priority</option>
@@ -951,11 +951,11 @@
                                 <option value="weekend">🗓️ Weekend</option>
                                 <option value="__new__">＋ Create a new section...</option>
                             </select>
-                            <button class="primary" onclick="addDailyTask()" style="margin: 5px 0 20px;">Add Task</button>
+                            <button class="primary" onclick="addDailyTask()" style="margin: 0 0 8px;">Add Task</button>
                         </div>
                         <hr style="border: 1px solid var(--border); border-radius: 5px;">
                         <div class="daily-task-actions" style="border: none; margin: 8px 0 0;">
-                            <button class="secondary" type="button" onclick="refreshAllCompanionData()" title="Reload saved tasks, inventory, ingredients, recipes and tracker displays without clearing progress">↻ Refresh Lists &amp; Data</button>
+                            
                             <button class="secondary" onclick="resetDaily()">Reset Progress</button>
                             <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
                         </div></div>
@@ -1270,7 +1270,11 @@
                         <div class="pp-backup-controls">
                         <button class="primary" type="button" onclick="exportCompanionBackup()">Export Backup</button>
                         <label class="backup-import-label" for="backup-import">Import Backup</label>
+                        </div>
+                        <hr class="pp-settings-divider">
+                        <div class="pp-backup-controls">
                         <input id="backup-import" type="file" accept="application/json" onchange="importCompanionBackup(event)">
+                        <button class="secondary" type="button" onclick="refreshAllCompanionData()" title="Reload saved tasks, inventory, ingredients, recipes and tracker displays without clearing progress">↻ Refresh Lists &amp; Data</button>
                         <button class="secondary" type="button" onclick="resetCompanionData()">Reset Website Data</button>
                         </div>
                     </div>
@@ -8316,24 +8320,7 @@ if (typeof calculateCookingProfit === 'function') {
         label.textContent=starMatch?`${starMatch[1]}★: ${quantity} owned · ${originalLabel.split('·').slice(1).join('·').trim()}`:`${quantity} owned · ${originalLabel.replace(/^Price not recorded/i,'Price not recorded').trim()}`;
         input.classList.add('pp-inventory-compact-input');
         input.hidden=true;
-        const edit=document.createElement('button');
-        edit.type='button';edit.className='secondary pp-inventory-compact-edit';edit.textContent='Edit';
-        edit.addEventListener('click',()=>{
-          delete input.dataset.ppCommitted;input.hidden=false;label.hidden=true;edit.hidden=true;input.focus();input.select();
-        });
-        const finish=()=>{
-          if(input.hidden)return;
-          input.hidden=true;label.hidden=false;edit.hidden=false;
-          if(input.value!==String(quantity)&&input.dataset.ppCommitted!=='1') input.dispatchEvent(new Event('change',{bubbles:true}));
-        };
-        input.addEventListener('change',()=>{input.dataset.ppCommitted='1';});
-        input.addEventListener('blur',finish);
-        input.addEventListener('keydown',event=>{
-          if(event.key==='Enter'){event.preventDefault();input.blur();}
-          if(event.key==='Escape'){input.value=String(quantity);input.blur();}
-        });
-        // Keep +/- as quick adjustments; update the displayed count after the rerender.
-        row.appendChild(edit);
+        // Editing controls are installed by the final inventory renderer.
         if(buttons[0])buttons[0].title='Decrease by one';
         if(buttons[1])buttons[1].title='Increase by one';
       });
@@ -8507,10 +8494,9 @@ if (typeof calculateCookingProfit === 'function') {
     .pp-task-dot-mark{width:42px!important;min-width:42px!important;height:42px!important;padding:0 5px!important}
     .pp-inventory-quantity-row.pp-inventory-compact-line{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;margin:5px 0!important}
     .pp-inventory-quantity-row.pp-inventory-compact-line:has(.pp-inventory-compact-input:not([hidden])){padding:7px 9px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important}
-    .pp-inventory-compact-line{flex-wrap:wrap!important;gap:4px!important}
-    .pp-inventory-compact-label{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important}
+    .pp-inventory-compact-line{flex-wrap:nowrap!important;gap:4px!important;min-width:0}
+    .pp-inventory-compact-label{flex:0 0 auto!important;min-width:0!important;white-space:nowrap!important;font-size:.88rem}
     .pp-inventory-compact-edit{flex:0 0 auto!important;white-space:nowrap!important;margin-left:2px!important}
-    .pp-inventory-compact-line:has(.pp-inventory-compact-input:not([hidden])){padding:7px 9px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important}
     .pp-collapse-shell{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
     .compact-tool-details>summary{font-size:inherit;line-height:normal}
     .pp-collapse-content{padding:16px;margin:0;border:1px solid var(--border);border-top:0;border-radius:0 0 10px 10px;background:var(--card)}
@@ -8534,6 +8520,20 @@ if (typeof calculateCookingProfit === 'function') {
     .pp-inventory-compact-input::-webkit-outer-spin-button,
     .pp-inventory-compact-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     .pp-inventory-compact-input{-moz-appearance:textfield!important;appearance:textfield!important}
+
+    .pp-task-dot-mark{position:relative;overflow:visible!important}
+    .pp-task-dot input:checked+.pp-task-dot-mark{background:rgba(100,155,112,.16)!important;border-color:#83b990!important;color:var(--text)!important}
+    .pp-task-dot input:checked+.pp-task-dot-mark:after{content:'✓';position:absolute;right:-3px;top:-4px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:#83b990;color:#193c27;font-size:11px;line-height:1;font-weight:700}
+    .settings-card{padding-top:8px!important}
+    .settings-card>.subtitle{margin-top:0!important;padding-top:0!important}
+    .add-task-card .pp-collapse-content{padding-top:8px!important}
+    .pp-settings-divider{border:0;border-top:2px solid var(--border);border-radius:5px;margin:12px 0}
+    #inventory-list.ingredient-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))!important}
+    #inventory-list .pp-inventory-compact-line{overflow-x:auto;scrollbar-width:thin}
+    #inventory-list .pp-inventory-compact-line [hidden]{display:none!important}
+    #inventory-list .pp-inventory-compact-line .pp-inventory-step{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;width:24px!important;min-width:24px!important;height:28px!important;flex:0 0 24px}
+    #inventory-list .pp-inventory-compact-line .pp-inventory-compact-input{width:64px!important;min-width:48px!important;flex:0 1 64px}
+    #inventory-list .pp-inventory-save-check{flex:0 0 auto!important}
     .ingredient-price.pp-star-tier-price{font-weight:400!important}
     .ingredient-price.pp-average-star-price{font-weight:700!important}
   `;
