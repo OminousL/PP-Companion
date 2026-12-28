@@ -6614,7 +6614,7 @@ TASK_GROUPS.immediate = [
     'Collect Mushroom (9)',
     'Collect Mushroom (10)',
     'Manage Farm and Crops',
-    'Water Plants - Max 10 Pairs (Crossbreeding)',
+    'Water Plants (Not needed when it rains or snows)',
     'Collect Tree Inspo Card (1)',
     'Collect Tree Inspo Card (2)',
     'Collect Tree Inspo Card (3)',
@@ -6693,11 +6693,14 @@ TASK_GROUPS.low = [
     'Sell Crops at Greenmarket',
     'Interact with MiniCorner',
     'Visit Friends / Acquaintances - Strengthen Friendships, Water Flowers, Like & Comment',
-    'Visit Other Planets - Buy Daily Item (1), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (2), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (3), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (4), Like & Comment',
-    'Visit Other Planets - Buy Daily Item (5), Like & Comment',
+    'Visit Other Planets - Buy Clothing / Furniture Item (1), Like & Comment',
+    'Visit Other Planets - Buy Clothing / Furniture Item (2), Like & Comment',
+    'Visit Other Planets - Buy Clothing / Furniture Item (3), Like & Comment',
+    'Visit Other Planets - Buy Clothing / Furniture Item (4), Like & Comment',
+    'Visit Other Planets - Buy Clothing / Furniture Item (5), Like & Comment',
+    'Visit Other Planets - Trading Rack Purchase (1), Like & Comment',
+    'Visit Other Planets - Trading Rack Purchase (2), Like & Comment',
+    'Visit Other Planets - Trading Rack Purchase (3), Like & Comment',
     'Write Star Note (1)', 
     'Write Star Note (2)', 
     'Write Star Note (3)'
@@ -6719,13 +6722,27 @@ TASK_LABELS.weekend = '🗓️ Weekend Tasks';
 function ppLinkTaskNeighborNames() {
     const links = {
         'Daily Login Rewards':'https://act.hoyolab.com/planet/mx-community/signin/index.html?hyl_presentation_style=fullscreen&hyl_auth_required=true&utm_source=hoyolab&utm_medium=tools&lang=en-us&bbs_theme=dark&bbs_theme_device=1#/pages/index?act_id=e202611201450041&biz=planet',
+        'Starsea Voyage - Visit 1 New Planet':'https://gameta.gg/petit-planet/starsea-map/',
+        'Water Plants (Not needed when it rains or snows)':'https://gameta.gg/petit-planet/flowers/breeding/',
+        'Answer Mors Trivia Question':'https://gameta.gg/petit-planet/fish/',
         'Give Yunguo a gift':'https://gameta.gg/petit-planet/neighbors/yunguo/',
         'Give Msafiri a gift':'https://gameta.gg/petit-planet/neighbors/msafiri/',
         'Give Rebella a gift':'https://gameta.gg/petit-planet/neighbors/rebella/',
         'Give Medowlyn a gift':'https://gameta.gg/petit-planet/neighbors/medowlyn/',
         'Give Dorjelang a gift':'https://gameta.gg/petit-planet/neighbors/dorjelang/',
         'Give Tika a gift':'https://gameta.gg/petit-planet/neighbors/tika/',
-        'Give Heyu a gift':'https://gameta.gg/petit-planet/neighbors/heyu/'
+        'Give Heyu a gift':'https://gameta.gg/petit-planet/neighbors/heyu/',
+        'Sell Crops at Greenmarket':'https://gameta.gg/petit-planet/greenmarket/',
+        'Visit Other Planets - Buy Clothing / Furniture Item (1), Like & Comment':'https://gameta.gg/petit-planet/glenns-goods/',
+        'Visit Other Planets - Buy Clothing / Furniture Item (2), Like & Comment':'https://gameta.gg/petit-planet/glenns-goods/',
+        'Visit Other Planets - Buy Clothing / Furniture Item (3), Like & Comment':'https://gameta.gg/petit-planet/glenns-goods/',
+        'Visit Other Planets - Buy Clothing / Furniture Item (4), Like & Comment':'https://gameta.gg/petit-planet/glenns-goods/',
+        'Visit Other Planets - Buy Clothing / Furniture Item (5), Like & Comment':'https://gameta.gg/petit-planet/glenns-goods/',
+        'Visit Other Planets - Trading Rack Purchase (1), Like & Comment':'https://gameta.gg/petit-planet/trading/',
+        'Visit Other Planets - Trading Rack Purchase (2), Like & Comment':'https://gameta.gg/petit-planet/trading/',
+        'Visit Other Planets - Trading Rack Purchase (3), Like & Comment':'https://gameta.gg/petit-planet/trading/',
+        'Starsea Voyage - Use Saved Star Anchors':'https://game8.co/games/Petit-Planet/archives/639475',
+        'Check for New Dishes to Cook':'https://gameta.gg/petit-planet/recipes/'
     };
     document.querySelectorAll('.task-name').forEach(node => {
         const label = node.textContent.trim();
