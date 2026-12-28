@@ -7858,6 +7858,33 @@ if (typeof calculateCookingProfit === 'function') {
                 }else if(key.startsWith('neighbor:')){
                     const info=ppGetNeighborTaskInfo(task.text);const neighbor=info?.neighbor||key.slice('neighbor:'.length);
                     displayLabel=neighbor;display=ppCreateNeighborCard(neighbor,related);
+                }else if(key==='catch-golden-fish'){
+                    displayLabel='Catch Golden Fish';
+                    const ordered=related.slice().sort((a,b)=>String(a.text).includes('River')?-1:1);
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['R','S'],['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),null,'pp-numbered-task-cluster');
+                }else if(key==='farm-plots'){
+                    displayLabel='Manage Farm and Crops';
+                    const ordered=related.slice().sort((a,b)=>{const n=t=>Number(String(t.text).match(/Plot (\d)/)?.[1]||1);return n(a)-n(b);});
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['1','2','3'],['Plot 1 · up to 30 crops','Plot 2 · up to 30 crops','Plot 3 · up to 30 crops'],null,'pp-numbered-task-cluster');
+                }else if(key==='hexia-boxes'||key==='taffeh-boxes'){
+                    const hexia=key==='hexia-boxes';
+                    displayLabel=hexia?'Buy Hexia Inspo Gift Box':'Buy Taffeh Inspo Gift Box';
+                    const ordered=related.slice().sort((a,b)=>String(a.text).split(' ').pop().length-String(b.text).split(' ').pop().length);
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['1','2','3'],[1,2,3].map(n=>`${displayLabel} ${n}`),'https://gameta.gg/petit-planet/glenns-goods/','pp-numbered-task-cluster');
+                }else if(key==='miracle-feast'){
+                    displayLabel='Miracle Feast';
+                    const feast=[
+                      ['Miracle Dish - Baked Rice Pudding','🎂','Dessert Tower · Recommended: Baked Rice Pudding. Wheat Cake is an alternative, but misses the buff.'],
+                      ['Miracle Dish - Steamed Seafood','🍲','Stew · Recommended: Steamed Seafood.'],
+                      ['Miracle Dish - Veggie Stir-Fry','🥘','Blazing Stir-Fry · Recommended: Veggie Stir-Fry using Bamboo Shoot only.'],
+                      ['Miracle Dish - Catch of the Day Soup','🥣','Claypot Soup · Recommended: Catch of the Day Soup.'],
+                      ['Miracle Dish - Sizzling Mixed Fruit Skewers','🍢','Mega Skewer · Recommended: Sizzling Mixed Fruit Skewers.'],
+                      ['Miracle Dish - Blissful Floral & Fruit Tea','🍹','Barrel Punch · Recommended: Blissful Floral & Fruit Tea.'],
+                      ['Miracle Dish - Seafood Combo Noodle Soup','🍛','Bountiful Rice · Recommended: Seafood Combo Noodle Soup. Veggie Soba is an alternative, but vegetables are better used elsewhere.'],
+                      ['Miracle Dish - Tomato Potato Cakes','🥟','Golden Fry Bowl · Recommended: Tomato Potato Cakes, but not recommended to grind due to limited resources.']
+                    ];
+                    const ordered=feast.map(([prefix])=>related.find(candidate=>String(candidate.text).startsWith(prefix))).filter(Boolean);
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,feast.map(x=>x[1]),feast.map(x=>x[2]),null,'pp-numbered-task-cluster');
                 }else if(key.startsWith('multi:')){
                     const numbered=related.map(candidate=>({task:candidate,n:Number(String(candidate.text).match(/\((\d+)\)/)?.[1]||0)})).sort((a,b)=>a.n-b.n);
                     displayLabel=String(task.text).replace(/\s*\(\d+\)/g,'').replace(/\s+/g,' ').trim();
@@ -8096,5 +8123,249 @@ if (typeof calculateCookingProfit === 'function') {
 })();
 </script>
 
+
+<script id="pp-dec28-task-inventory-polish">
+(function(){
+  'use strict';
+
+  // Add the new checklist entries to the existing authoritative task blueprint.
+  const addUnique = (list, values) => values.forEach(value => {
+    if (!list.some(existing => String(existing).toLowerCase() === value.toLowerCase())) list.push(value);
+  });
+  if (typeof TASK_GROUPS === 'object') {
+    addUnique(TASK_GROUPS.high, [
+      'Eat with Yunguo','Eat with Msafiri','Eat with Rebella','Eat with Medowlyn',
+      'Eat with Dorjelang','Eat with Tika','Eat with Heyu'
+    ]);
+    addUnique(TASK_GROUPS.immediate, ['Manage Farm and Crops (Plot 2)','Manage Farm and Crops (Plot 3)']);
+  }
+
+  const oldTaskNameNode = ppTaskNameNode;
+  const partialLinks = [
+    [/^Starsea Voyage - Visit 1 New Planet$/i, 'Starsea Voyage'],
+    [/^Starsea Voyage - Use Saved Star Anchors$/i, 'Starsea Voyage'],
+    [/^Water Plants \(Not needed when it rains or snows\)$/i, 'Water Plants'],
+    [/^Answer Mors Trivia Question$/i, 'Trivia Question'],
+    [/^Sell Crops at Greenmarket$/i, 'Greenmarket'],
+    [/^Visit Other Planets - Buy Clothing \/ Furniture Item(?: \(\d+\))?, Like & Comment$/i, 'Buy Clothing / Furniture'],
+    [/^Visit Other Planets - Trading Rack Purchase(?: \(\d+\))?, Like & Comment$/i, 'Trading Rack'],
+    [/^Check for New Dishes to Cook$/i, 'New Dishes'],
+    [/^Buy Hexia Inspo Gift Box(?: [I]+)?$/i, 'Hexia Inspo Gift Box'],
+    [/^Buy Taffeh Inspo Gift Box(?: [I]+)?$/i, 'Taffeh Inspo Gift Box']
+  ];
+  ppTaskNameNode = function(text, url) {
+    const raw = String(text || '');
+    if (/^Collect Drifting Star - Beach$/i.test(raw)) return oldTaskNameNode('Collect Drifting Star', null);
+    const match = partialLinks.find(([pattern]) => pattern.test(raw));
+    if (!match || !url) return oldTaskNameNode(raw, url);
+    const node = document.createElement('span');
+    node.className = 'task-name';
+    const phrase = match[1];
+    const index = raw.toLowerCase().indexOf(phrase.toLowerCase());
+    if (index < 0) return oldTaskNameNode(raw, url);
+    node.append(document.createTextNode(raw.slice(0,index)));
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
+    anchor.textContent = raw.slice(index,index+phrase.length);
+    anchor.addEventListener('click', event => event.stopPropagation());
+    node.append(anchor, document.createTextNode(raw.slice(index+phrase.length)));
+    return node;
+  };
+
+  // Keep the task text visually consistent with ordinary task rows.
+  (function(){
+    const style=document.createElement('style');
+    style.id='pp-dec28-task-inventory-polish-style';
+    style.textContent=`
+      .pp-task-cluster,.pp-neighbor-card{background:rgba(255,255,255,.035)!important;border:0!important;box-shadow:none!important}
+      .pp-task-cluster-title,.pp-neighbor-name{font-weight:400!important}
+      .pp-task-cluster-title a,.pp-neighbor-name a{font-weight:400}
+      .pp-neighbor-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:4px 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:.78rem}
+      .pp-neighbor-legend span{white-space:nowrap}
+      .pp-inventory-compact-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0;padding:3px 0}
+      .pp-inventory-compact-label{flex:1 1 180px;min-width:120px;font-size:.88rem}
+      .pp-inventory-compact-line button{margin:0!important;padding:5px 9px!important;min-width:32px;line-height:1.1}
+      .pp-inventory-compact-edit{font-size:.78rem}
+      .pp-inventory-compact-input{width:76px!important;min-width:65px!important;margin:0!important;padding:5px!important;text-align:center}\n      .pp-legacy-star-note{margin:5px 0;color:var(--dim)}\n      .pp-miracle-feast-notes{margin:-1px 0 9px 12px;padding:7px 10px;border-left:2px solid var(--accent);color:var(--dim);font-size:.78rem;line-height:1.45}\n      .pp-miracle-feast-notes p{margin:2px 0}
+      .pp-task-cluster.completed .pp-task-cluster-title,.pp-neighbor-card.completed .pp-neighbor-name{opacity:.75}
+    `;
+    document.head.appendChild(style);
+  })();
+
+  // Additional task display groups use the original task records and IDs.
+  const originalDisplayGroup = ppGetTaskDisplayGroup;
+  ppGetTaskDisplayGroup = function(task, group) {
+    const text=String(task.text||'').trim();
+    if (/^Catch Golden Fish - (River|Sea)$/i.test(text)) return 'catch-golden-fish';
+    if (/^Manage Farm and Crops(?: \(Plot [123]\))?$/i.test(text)) return 'farm-plots';
+    if (/^Miracle Dish - /i.test(text)) return 'miracle-feast';
+    if (/^Buy Hexia Inspo Gift Box [I]+$/i.test(text)) return 'hexia-boxes';
+    if (/^Buy Taffeh Inspo Gift Box [I]+$/i.test(text)) return 'taffeh-boxes';
+    return originalDisplayGroup(task,group);
+  };
+
+  function createLabeledCluster(label,tasks,symbols,tooltips,url,className) {
+    const row=ppCreateTaskCluster(label,tasks,url||null,symbols,className||'');
+    const dots=[...row.querySelectorAll('.pp-task-dot')];
+    dots.forEach((dot,index)=>{if(tooltips[index])dot.title=tooltips[index];});
+    return row;
+  }
+
+  // Add only the two new gift-box references; retain the existing verified task URLs.
+  PP_TASK_REFERENCE_LINKS['Buy Hexia Inspo Gift Box']='https://gameta.gg/petit-planet/glenns-goods/';
+  PP_TASK_REFERENCE_LINKS['Buy Taffeh Inspo Gift Box']='https://gameta.gg/petit-planet/glenns-goods/';
+
+  window.ppCreateTaskClusterWithTitles = function(label,tasks,symbols,titles,url,className) {
+    const row=ppCreateTaskCluster(label,tasks,url||null,symbols,className||'');
+    const dots=[...row.querySelectorAll('.pp-task-dot')];
+    dots.forEach((dot,index)=>{if(titles[index])dot.title=titles[index];});
+    if(label==='Miracle Feast'){
+      const notes=document.createElement('div');
+      notes.className='pp-miracle-feast-notes';
+      const recommendations=[
+        '🎂 Dessert Tower — Baked Rice Pudding (Wheat Cake is an alternative, but misses the buff).',
+        '🍲 Stew — Steamed Seafood.',
+        '🥘 Blazing Stir-Fry — Veggie Stir-Fry using Bamboo Shoot only.',
+        '🥣 Claypot Soup — Catch of the Day Soup.',
+        '🍢 Mega Skewer — Sizzling Mixed Fruit Skewers.',
+        '🍹 Barrel Punch — Blissful Floral & Fruit Tea.',
+        '🍛 Bountiful Rice — Seafood Combo Noodle Soup (Veggie Soba is an alternative, but vegetables are better used elsewhere).',
+        '🥟 Golden Fry Bowl — Tomato Potato Cakes (not recommended to grind due to limited resources).'
+      ];
+      recommendations.forEach(line=>{const p=document.createElement('p');p.textContent=line;notes.appendChild(p);});
+      const stack=document.createElement('div');stack.className='pp-task-cluster-stack';stack.append(row,notes);return stack;
+    }
+    return row;
+  };
+
+  // Replace the active renderer with a small wrapper that adds the legend and custom cluster details.
+  const originalRenderDailyTasks = renderDailyTasks;
+  renderDailyTasks = function() {
+    originalRenderDailyTasks();
+    const high=document.querySelector('#daily-list .task-group-high');
+    if(high && !high.querySelector('.pp-neighbor-legend')) {
+      const legend=document.createElement('div');
+      legend.className='pp-neighbor-legend';
+      legend.setAttribute('aria-label','Neighbor task icon legend');
+      legend.innerHTML='<span>💬 Chat</span><span>🎁 Gift</span><span>🍽️ Eat with</span><span>🧭 Msafiri expedition</span><span>1 2 3 Lucky Lodes</span><span>🧸 Medowlyn plushie exchange</span><span>🎩 Dorjelang hat</span>';
+      const heading=high.querySelector('.task-group-heading');
+      if(heading)heading.insertAdjacentElement('afterend',legend);
+    }
+    // Replace only the visible task text for the renamed drifting-star task.
+    document.querySelectorAll('#daily-list .task-name').forEach(node=>{
+      if(node.textContent.trim()==='Collect Drifting Star - Beach') node.textContent='Collect Drifting Star';
+    });
+  };
+
+  // Keep the grouped Star Anchor label unlinked as requested.
+  const originalCluster = ppCreateTaskCluster;
+  ppCreateTaskCluster = function(label,tasks,url,symbols,className) {
+    if(label==='Buy 3 Star Anchors') url=null;
+    return originalCluster(label,tasks,url,symbols,className);
+  };
+
+  // Omnidex: keep the orange Undiscovered badge, but remove the badge entirely for discovered entries.
+  const originalRenderIngredients = renderIngredients;
+  renderIngredients = function() {
+    originalRenderIngredients();
+    document.querySelectorAll('#ingredient-grid .ingredient-status').forEach(badge=>{
+      if(badge.textContent.trim()==='Discovered') badge.remove();
+    });
+  };
+
+  // Compact inline quantity rows: show only owned star tiers and edit the number in place.
+  const originalRenderInventory = renderInventory;
+  renderInventory = function() {
+    originalRenderInventory();
+    document.querySelectorAll('#inventory-list .ingredient-card').forEach(card=>{
+      const isCreature=!!card.querySelector('.pp-inventory-quantity-row input[aria-label*="★"]');
+      card.querySelectorAll('.pp-inventory-quantity-row').forEach(row=>{
+        const input=row.querySelector('input[type="number"]');
+        const label=row.querySelector('.pp-inventory-quantity-label');
+        const buttons=[...row.querySelectorAll('button')];
+        if(!input||!label)return;
+        const quantity=Math.max(0,Number(input.value)||0);
+        const originalLabel=label.textContent.trim();
+        const starMatch=originalLabel.match(/^([123])★/);
+        if(isCreature && !starMatch && /No star/i.test(originalLabel)){row.remove();return;}
+        if(isCreature && starMatch && quantity===0){row.remove();return;}
+        row.classList.add('pp-inventory-compact-line');
+        label.classList.add('pp-inventory-compact-label');
+        label.textContent=starMatch?`${starMatch[1]}★: ${quantity} owned · ${originalLabel.split('·').slice(1).join('·').trim()}`:`${quantity} owned · ${originalLabel.replace(/^Price not recorded/i,'Price not recorded').trim()}`;
+        input.classList.add('pp-inventory-compact-input');
+        input.hidden=true;
+        const edit=document.createElement('button');
+        edit.type='button';edit.className='secondary pp-inventory-compact-edit';edit.textContent='Edit';
+        edit.addEventListener('click',()=>{
+          delete input.dataset.ppCommitted;input.hidden=false;label.hidden=true;edit.hidden=true;input.focus();input.select();
+        });
+        const finish=()=>{
+          if(input.hidden)return;
+          input.hidden=true;label.hidden=false;edit.hidden=false;
+          if(input.value!==String(quantity)&&input.dataset.ppCommitted!=='1') input.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+        input.addEventListener('change',()=>{input.dataset.ppCommitted='1';});
+        input.addEventListener('blur',finish);
+        input.addEventListener('keydown',event=>{
+          if(event.key==='Enter'){event.preventDefault();input.blur();}
+          if(event.key==='Escape'){input.value=String(quantity);input.blur();}
+        });
+        // Keep +/- as quick adjustments; update the displayed count after the rerender.
+        row.appendChild(edit);
+        if(buttons[0])buttons[0].title='Decrease by one';
+        if(buttons[1])buttons[1].title='Increase by one';
+      });
+      const actionWrap=card.querySelector('.inventory-item-actions');
+      const actionButtons=actionWrap?[...actionWrap.querySelectorAll('button')]:[];
+      actionButtons.forEach(button=>{
+        if(/set quantities/i.test(button.textContent))button.remove();
+        else if(/clear quantity/i.test(button.textContent))button.textContent='Clear Quantities';
+      });
+      const itemName=card.querySelector('h3')?.textContent||'';
+      const record=(ingredients||[]).find(item=>String(item.name)===itemName);
+      if(isCreature && record && Number(record.quantity)>0){
+        const note=document.createElement('p');
+        note.className='small pp-legacy-star-note';
+        note.textContent=`${Number(record.quantity)} legacy quantity not assigned to a star tier.`;
+        card.insertBefore(note,actionWrap||null);
+        if(actionWrap){
+          const assign=document.createElement('button');
+          assign.type='button';assign.className='secondary';assign.textContent='Assign Star Quantities';
+          assign.addEventListener('click',()=>editInventoryQuantity(record.id));
+          actionWrap.insertBefore(assign,actionWrap.firstChild);
+        }
+      }
+    });
+  };
+
+  // Make the bulk editor creature-aware if it is opened from another control in a future update.
+  const originalEditInventoryQuantity=editInventoryQuantity;
+  editInventoryQuantity=function(id){
+    const item=(ingredients||[]).find(x=>String(x.id)===String(id));
+    if(!item)return;
+    const creature=hasCreatureStarVariants(item);
+    const by=item.inventoryByStar||{};
+    const fields=creature
+      ? [1,2,3].map(star=>({name:'star'+star,label:`${star}★ quantity`,type:'number',value:Number(by[star])||0}))
+      : [{name:'base',label:'Quantity',type:'number',value:getItemTotalQuantity(item)}];
+    openCompanionEditor(`Edit ${item.name} quantities`,fields,values=>{
+      if(creature){
+        const next={1:Number(values.star1),2:Number(values.star2),3:Number(values.star3)};
+        if([1,2,3].some(star=>!Number.isSafeInteger(next[star])||next[star]<0)){alert('Quantities must be non-negative whole numbers.');return false;}
+        item.quantity=0;item.inventoryByStar=next;
+      }else{
+        const quantity=Number(values.base);
+        if(!Number.isSafeInteger(quantity)||quantity<0){alert('Quantity must be a non-negative whole number.');return false;}
+        item.quantity=quantity;item.inventoryByStar={1:0,2:0,3:0};
+      }
+      saveIngredients();renderInventory();refreshInventoryCookingDisplays();
+    });
+  };
+
+  // Re-render the inventory after the site finishes loading its saved records.
+  document.addEventListener('DOMContentLoaded',()=>{renderInventorySelector();renderInventory();renderIngredients();renderDailyTasks();});
+})();
+</script>
+
 </body>
-</html>"
+</html>
