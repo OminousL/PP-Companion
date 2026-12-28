@@ -938,26 +938,28 @@
                      ADD NEW TASK
                 ========================================== -->
                 <div class="card section-card add-task-card">
-                    <h2>➕ Add Task</h2>
-                    <div class="flex" style="padding-top:8px; border-bottom: 1px solid rgba(120, 120, 120, .2);">
-                        <input id="daily-input" placeholder="Enter a task..." aria-label="New task" style="margin: 5px 0 20px;">
-                        <select id="daily-task-group" aria-label="Choose task section" style="margin: 5px 0 20px;">
-                            <option value="immediate">⚡ Immediately</option>
-                            <option value="event">❄️ Event Tasks</option>
-                            <option value="high">⭐ High Priority</option>
-                            <option value="medium">🌿 Medium Priority</option>
-                            <option value="low">☁️ Low Priority</option>
-                            <option value="weekend">🗓️ Weekend</option>
-                            <option value="__new__">＋ Create a new section...</option>
-                        </select>
-                        <button class="primary" onclick="addDailyTask()" style="margin: 5px 0 20px;">Add Task</button>
-                    </div>
-                    <hr style="border: 1px solid var(--border); border-radius: 5px;">
-                    <div class="daily-task-actions" style="border: none; margin: 8px 0 0;">
-                        <button class="secondary" type="button" onclick="refreshAllCompanionData()" title="Reload saved tasks, inventory, ingredients, recipes and tracker displays without clearing progress">↻ Refresh Lists &amp; Data</button>
-                        <button class="secondary" onclick="resetDaily()">Reset Progress</button>
-                        <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
-                    </div>
+                    <details class="compact-tool-details">
+                        <summary>➕ Add Task</summary>
+                        <div class="flex" style="padding-top:8px; border-bottom: 1px solid rgba(120, 120, 120, .2);">
+                            <input id="daily-input" placeholder="Enter a task..." aria-label="New task" style="margin: 5px 0 20px;">
+                            <select id="daily-task-group" aria-label="Choose task section" style="margin: 5px 0 20px;">
+                                <option value="immediate">⚡ Immediately</option>
+                                <option value="event">❄️ Event Tasks</option>
+                                <option value="high">⭐ High Priority</option>
+                                <option value="medium">🌿 Medium Priority</option>
+                                <option value="low">☁️ Low Priority</option>
+                                <option value="weekend">🗓️ Weekend</option>
+                                <option value="__new__">＋ Create a new section...</option>
+                            </select>
+                            <button class="primary" onclick="addDailyTask()" style="margin: 5px 0 20px;">Add Task</button>
+                        </div>
+                        <hr style="border: 1px solid var(--border); border-radius: 5px;">
+                        <div class="daily-task-actions" style="border: none; margin: 8px 0 0;">
+                            <button class="secondary" type="button" onclick="refreshAllCompanionData()" title="Reload saved tasks, inventory, ingredients, recipes and tracker displays without clearing progress">↻ Refresh Lists &amp; Data</button>
+                            <button class="secondary" onclick="resetDaily()">Reset Progress</button>
+                            <button class="secondary" onclick="editDailyDefaults()">Edit Default Tasks</button>
+                        </div>
+                    </details>
                 </div>
             </section>
 
@@ -1176,11 +1178,12 @@
                     <div id="ingredient-grid" class="ingredient-grid"></div>
                 </div>
                 <div class="card">
-                    <h3>➕ Add New Ingredient or Creature</h3>
-                    <form
-                        class="ingredient-form"
-                        onsubmit="addIngredient(event)"
-                    >
+                    <details class="compact-tool-details">
+                        <summary>➕ Add New Ingredient or Creature</summary>
+                        <form
+                            class="ingredient-form"
+                            onsubmit="addIngredient(event)"
+                        >
                         <input
                             id="new-ingredient-name"
                             placeholder="Ingredient or creature name"
@@ -1227,10 +1230,11 @@
                             id="new-ingredient-notes"
                             placeholder="Notes (optional)"
                         >
-                        <button class="primary" type="submit">
-                            + Save to Encyclopedia
-                        </button>
-                    </form>
+                            <button class="primary" type="submit">
+                                + Save to Encyclopedia
+                            </button>
+                        </form>
+                    </details>
                 </div>
             </section>
 
@@ -6690,6 +6694,8 @@ TASK_GROUPS.medium = [
     "Check Glenn's Goods",
     'Refill Visitor Gifts',
     'Refill Trading Post',
+    'Refill Trading Post (2)',
+    'Refill Trading Post (3)',
     'Cooking - Max Daily Limit',
     'Miracle Dish - Baked Rice Pudding (Wheat Cake alternative but miss out on buff)',
     'Miracle Dish - Steamed Seafood',
@@ -7861,7 +7867,11 @@ if (typeof calculateCookingProfit === 'function') {
                 }else if(key==='catch-golden-fish'){
                     displayLabel='Catch Golden Fish';
                     const ordered=related.slice().sort((a,b)=>String(a.text).includes('River')?-1:1);
-                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['R','S'],['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),null,'pp-numbered-task-cluster');
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['River','Sea'],['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),null,'pp-numbered-task-cluster');
+                }else if(key==='trading-post-refill'){
+                    displayLabel='Refill Trading Post';
+                    const ordered=related.slice().sort((a,b)=>{const n=t=>Number(String(t.text).match(/\((\d+)\)/)?.[1]||1);return n(a)-n(b);});
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,ordered.map((_,i)=>String(i+1)),ordered.map((_,i)=>`Trading Post shelf ${i+1} · add more by creating Refill Trading Post (${i+1}) in Add Task`),null,'pp-numbered-task-cluster');
                 }else if(key==='farm-plots'){
                     displayLabel='Manage Farm and Crops';
                     const ordered=related.slice().sort((a,b)=>{const n=t=>Number(String(t.text).match(/Plot (\d)/)?.[1]||1);return n(a)-n(b);});
@@ -7870,7 +7880,7 @@ if (typeof calculateCookingProfit === 'function') {
                     const hexia=key==='hexia-boxes';
                     displayLabel=hexia?'Buy Hexia Inspo Gift Box':'Buy Taffeh Inspo Gift Box';
                     const ordered=related.slice().sort((a,b)=>String(a.text).split(' ').pop().length-String(b.text).split(' ').pop().length);
-                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['1','2','3'],[1,2,3].map(n=>`${displayLabel} ${n}`),'https://gameta.gg/petit-planet/glenns-goods/','pp-numbered-task-cluster');
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['I','II','III'],[1,2,3].map(n=>`${displayLabel} ${n}`),'https://gameta.gg/petit-planet/glenns-goods/','pp-numbered-task-cluster');
                 }else if(key==='miracle-feast'){
                     displayLabel='Miracle Feast';
                     const feast=[
@@ -8197,6 +8207,7 @@ if (typeof calculateCookingProfit === 'function') {
   ppGetTaskDisplayGroup = function(task, group) {
     const text=String(task.text||'').trim();
     if (/^Catch Golden Fish - (River|Sea)$/i.test(text)) return 'catch-golden-fish';
+    if (/^Refill Trading Post(?: \(\d+\))?$/i.test(text)) return 'trading-post-refill';
     if (/^Manage Farm and Crops(?: \(Plot [123]\))?$/i.test(text)) return 'farm-plots';
     if (/^Miracle Dish - /i.test(text)) return 'miracle-feast';
     if (/^Buy Hexia Inspo Gift Box [I]+$/i.test(text)) return 'hexia-boxes';
@@ -8474,10 +8485,24 @@ if (typeof calculateCookingProfit === 'function') {
     }
     .pp-task-cluster.completed .pp-task-cluster-title a,
     .pp-neighbor-card.completed .pp-neighbor-name a{text-decoration:line-through!important}
-    .pp-task-dot-wrap{gap:9px!important}
-    .pp-task-dot-remove{opacity:0!important;pointer-events:none!important;min-width:17px!important;width:17px!important;height:22px!important;padding:0!important;margin-left:3px!important}
-    .pp-task-dot-wrap:hover .pp-task-dot-remove,
-    .pp-task-dot-wrap:focus-within .pp-task-dot-remove{opacity:.75!important;pointer-events:auto!important}
+    .pp-task-dot-wrap{gap:14px!important;margin-right:4px!important}
+    .pp-task-dot-remove{opacity:.78!important;pointer-events:auto!important;background:transparent!important;border:0!important;color:inherit!important;font-size:1.2rem!important;font-weight:400!important;line-height:1!important;min-width:30px!important;width:30px!important;height:30px!important;padding:3px!important;margin:0!important;flex:0 0 30px!important}
+    .pp-task-dot-remove:hover,.pp-task-dot-remove:focus-visible{opacity:1!important}
+    .pp-task-dot-remove:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
+    .pp-task-dot{width:42px!important;height:42px!important;flex:0 0 42px!important}
+    .pp-task-dot-mark{width:42px!important;min-width:42px!important;height:42px!important;padding:0 5px!important}
+    .pp-inventory-quantity-row.pp-inventory-compact-line{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;margin:5px 0!important}
+    .pp-inventory-quantity-row.pp-inventory-compact-line:has(.pp-inventory-compact-input:not([hidden])){padding:7px 9px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important}
+    .pp-inventory-compact-line{flex-wrap:wrap!important;gap:4px!important}
+    .pp-inventory-compact-label{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important}
+    .pp-inventory-compact-edit{flex:0 0 auto!important;white-space:nowrap!important;margin-left:2px!important}
+    .pp-inventory-compact-line:has(.pp-inventory-compact-input:not([hidden])){padding:7px 9px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important}
+    .compact-tool-details>summary{font-size:1.05rem!important;font-weight:600!important;line-height:1.35!important;cursor:pointer!important;list-style-position:inside;padding:2px 0}
+    .compact-tool-details>summary::marker{color:var(--accent)}
+    .backup-import-label{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:12px 10px 10px 0!important;padding:9px 14px!important;border:1px solid var(--border)!important;border-radius:9px!important;background:var(--accent)!important;color:#fff!important;font-weight:600!important;cursor:pointer!important}
+    #backup-import{display:block!important;max-width:100%;margin:4px 0 12px;color:var(--text)!important;font:inherit!important}
+    #backup-import::file-selector-button{margin-right:10px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+    #backup-import::-webkit-file-upload-button{margin-right:10px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
     .pp-neighbor-legend{margin-top:12px!important}
     .pp-inventory-compact-edit{
       background:transparent!important;border:0!important;box-shadow:none!important;
@@ -8496,6 +8521,9 @@ if (typeof calculateCookingProfit === 'function') {
     .ingredient-price.pp-average-star-price{font-weight:700!important}
   `;
   document.head.appendChild(style);
+  const bottomButtonStyle=document.createElement('style');
+  bottomButtonStyle.textContent='.scroll-to-bottom-button{bottom:72px!important;}';
+  document.head.appendChild(bottomButtonStyle);
 
   // Rebuild each inline inventory edit control so +/- only changes the draft.
   // A single checkmark commits the final value.
@@ -8591,6 +8619,19 @@ if (typeof calculateCookingProfit === 'function') {
       });
     });
   };
+
+  // Matching floating control for jumping to the bottom tools and settings.
+  if(!document.getElementById('scrollToBottomButton')){
+    const down=document.createElement('button');
+    down.id='scrollToBottomButton';down.type='button';down.className='back-to-top-button scroll-to-bottom-button';
+    down.setAttribute('aria-label','Scroll to bottom');down.setAttribute('title','Scroll to bottom');
+    down.innerHTML='<span aria-hidden="true">↓</span>';
+    document.body.appendChild(down);
+    const update=()=>{const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);down.classList.toggle('is-visible',max-window.scrollY>320);};
+    window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update); 
+    down.addEventListener('click',()=>{const start=window.scrollY;const target=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);const distance=target-start;const duration=1250;const began=performance.now();const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{const progress=Math.min(1,(now-began)/duration);window.scrollTo(0,start+distance*ease(progress));if(progress<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+    update();
+  }
 
   document.addEventListener('DOMContentLoaded',()=>{
     migrateLuckyLodes();
