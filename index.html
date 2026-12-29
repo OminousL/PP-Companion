@@ -264,6 +264,22 @@
                 display: none !important;
             }
 
+            .pp-miracle-feast-notes p:first-child {
+              font-size: 1.05rem; /* Slightly larger than body text */
+              font-weight: 700;
+              color: var(--text); /* Uses your bright #f8fafc text color instead of dimmed note text */
+              text-decoration: underline;
+              text-underline-offset: 4px; /* Adds breathing room between text and underline */
+              margin-bottom: 6px;
+            }
+
+            /* Targets the label/text inside the circle checkmarks for Catch Golden Fish */
+            .pp-golden-fish-cluster button,
+            .pp-golden-fish-cluster [role="checkbox"],
+            .pp-golden-fish-cluster .pp-cluster-check {
+                font-size: 0.7rem;
+            }
+
             .encyclopedia-section {
                 background: var(--card-bg);
                 border: 1px solid var(--border);
@@ -3086,9 +3102,9 @@ function loadTaskDefaults() {
                 // Preserve completion when a task was only renamed in the current blueprint.
                 const taskNameAliases = {
                     'claim first daily footprint': 'Claim First Daily Footprint',
-                    'buy 1st star anchor from the loomix mart': 'Buy 1st Star Anchor',
-                    'buy 2nd star anchor from the loomix mart': 'Buy 2nd Star Anchor',
-                    'buy 3rd star anchors from the loomix mart': 'Buy 3rd Star Anchor',
+                    'buy 1st star anchor from the loomix mart': 'Buy 1st Star Anchor - Loomix Mart',
+                    'buy 2nd star anchor from the loomix mart': 'Buy 2nd Star Anchor - Loomix Mart',
+                    'buy 3rd star anchors from the loomix mart': 'Buy 3rd Star Anchor - Loomix Mart',
                     'starsea voyage - visit a new planet': 'Starsea Voyage - Visit 1 New Planet',
                     'collect starry surprise balloon (1)': 'Find Starry Surprise Bells (1)',
                     'collect starry surprise balloon (2)': 'Find Starry Surprise Bells (2)',
@@ -7056,11 +7072,25 @@ function renderDailyTasks() {
             related.forEach(candidate => consumed.add(String(candidate.id)));
             let display;
             let displayLabel = '';
-            if (key === 'star-anchors') {
-                displayLabel = 'Buy 3 Star Anchors';
-                const order = {'1st':1,'2nd':2,'3rd':3};
-                related.sort((a,b) => (order[String(a.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99) - (order[String(b.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99));
-                display = ppCreateTaskCluster(displayLabel, related, 'https://gameta.gg/petit-planet/guides/how-to-get-star-anchors/', related.map((_,i)=>String(i+1)), 'pp-star-anchor-cluster');
+            } else if (key === 'star-anchors') {
+              displayLabel = 'Buy 3 Star Anchors';
+              const order = { '1st': 1, '2nd': 2, '3rd': 3 };
+              const ordered = related.slice().sort(
+                (a, b) =>
+                  (order[String(a.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99) -
+                  (order[String(b.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99)
+              );
+              const titles = ordered.map(t =>
+                String(t.text || '').replace(/\s*-\s*Loomix Mart$/i, '').trim()
+              );
+              display = window.ppCreateTaskClusterWithTitles(
+                displayLabel,
+                ordered,
+                ordered.map((_, i) => String(i + 1)),
+                titles,
+                null,
+                'pp-star-anchor-cluster'
+              );
             } else if (key === 'stardash') {
                 displayLabel = 'StarDash orders';
                 related.sort((a,b) => Number(String(a.text).match(/\((\d+)\)/)?.[1] || 0) - Number(String(b.text).match(/\((\d+)\)/)?.[1] || 0));
@@ -7883,7 +7913,14 @@ if (typeof calculateCookingProfit === 'function') {
                 }else if(key==='catch-golden-fish'){
                     displayLabel='Catch Golden Fish';
                     const ordered=related.slice().sort((a,b)=>String(a.text).includes('River')?-1:1);
-                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['River','Sea'],['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),null,'pp-numbered-task-cluster');
+                    display=window.ppCreateTaskClusterWithTitles(
+                    displayLabel,
+                    ordered,
+                    ['River','Sea'],
+                    ['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),
+                    null,
+                    'pp-numbered-task-cluster pp-golden-fish-cluster'
+                );
                 }else if(key==='trading-post-refill'){
                     displayLabel='Refill Trading Post';
                     const ordered=related.slice().sort((a,b)=>{const n=t=>Number(String(t.text).match(/\((\d+)\)/)?.[1]||1);return n(a)-n(b);});
