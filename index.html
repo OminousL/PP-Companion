@@ -677,13 +677,13 @@
 
             .item-image {
                 width: 100%;
-                height: 160px;
+                height: 126px;
                 object-fit: contain;
                 display: block;
                 background: rgba(18, 22, 41, 0.7);
                 border: 1px solid var(--border);
                 border-radius: 9px;
-                margin-bottom: 12px;
+                /* margin-bottom: 12px; */
                 padding: 8px;
             }
 
@@ -691,7 +691,7 @@
 
             .item-image-placeholder {
                 width: 100%;
-                height: 160px;
+                height: 126px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -700,7 +700,7 @@
                 background: rgba(18, 22, 41, 0.7);
                 border: 1px dashed var(--border);
                 border-radius: 9px;
-                margin-bottom: 12px;
+                /* margin-bottom: 12px; */
                 color: var(--dim);
                 font-size: 0.85rem;
             }
@@ -879,7 +879,8 @@
         .dish-add-compact p{margin:2px 0 0}
         .dish-add-compact button{margin:0}
         .inventory-item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-        .inventory-item-actions button{margin:0;flex:1 1 auto}
+        .inventory-item-actions button{margin:0;padding:7px 14px 10px 14px}
+/*        .inventory-item-actions button{flex:1 1 auto}*/
         .dish-proficiency-line select{display:inline-block;width:auto;max-width:100%;margin:4px 0 0;padding:5px 8px;font-size:.9rem}
         .item-image,.dish-image-frame img{object-fit:contain;background:transparent;width:100%;height:128px;display:block;border-radius:10px}
         .companion-editor-overlay{z-index:10000}
@@ -968,7 +969,7 @@
             ========================================== -->
             <section id="calculator" class="section">
                 <div class="card">
-                    <h2>💰 Cooking Profit Calculator</h2>
+                    <h2 style="margin-bottom: 7px;">💰 Cooking Profit Calculator</h2>
                     <p class="subtitle">
                         Find out whether cooking a dish is more profitable than selling its ingredients separately.
                     </p>
@@ -1099,8 +1100,8 @@
             ========================================== -->
             <section id="dishes" class="section">
                 <div class="card">
-                    <h2>🍲 Dish Encyclopedia</h2>
-                    <p class="subtitle">Dish sale value is calculated from the ingredients used, creature star-quality multipliers, and recipe proficiency. Ingredient purchase costs are deducted separately. <a href="https://mumu-petitplanet.com/en/about/" target="_blank" rel="noopener">See the community formula and data notes</a>.</p>
+                    <h2 style="margin-bottom: 7px;">🍲 Dish Encyclopedia</h2>
+                    <p class="subtitle" style="margin-bottom: 7px;">Dish sale value is calculated from the ingredients used, creature star-quality multipliers, and recipe proficiency. Ingredient purchase costs are deducted separately. <a href="https://mumu-petitplanet.com/en/about/" target="_blank" rel="noopener">See the community formula and data notes</a>.</p>
                     <div class="flex dish-search-row">
                         <input id="dish-search" type="search" placeholder="Search dishes..." oninput="renderDishEncyclopedia()">
                         <select id="dish-filter" onchange="renderDishEncyclopedia()"><option value="all">All Dishes</option><option value="discovered">Discovered</option><option value="undiscovered">Undiscovered</option><option value="can-cook">Can cook</option><option value="profitable">Profitable</option></select>
@@ -1117,11 +1118,11 @@
             ========================================== -->
             <section id="encyclopedia" class="section">
                 <div class="card">
-                    <h2>📖 Omnidex</h2>
-                    <p class="subtitle">
+                    <h2 style="margin-bottom: 7px;">📖 Omnidex</h2>
+                    <p class="subtitle" style="margin-bottom: 7px;">
                         Database of Petit Planet ingredients, creatures, and selling prices.
                     </p>
-                    <p id="miracle-parade-credit" class="small">Live reference prices and artwork are checked against <a href="https://miracleparade.com/developers" target="_blank" rel="noopener">Miracle Parade’s public database and API</a>. Unofficial community reference; verify unusual values in-game.</p>
+                    <!-- <p id="miracle-parade-credit" class="small">Live reference prices and artwork are checked against <a href="https://miracleparade.com/developers" target="_blank" rel="noopener">Miracle Parade’s public database and API</a>. Unofficial community reference; verify unusual values in-game.</p> -->
                     <div class="flex">
                         <input
                             id="ingredient-search"
@@ -1169,7 +1170,7 @@
                             <option value="rarity">Sort: Rarity</option>
                         </select>
                     </div>
-                    <hr style="border: 1px solid var(--border); border-radius: 5px; margin: 6px 0 15px;">
+                    <hr style="border: 1px solid var(--border); border-radius: 5px; margin: 6px 0 15px;" style="margin-bottom: 15 style="margin-bottom: 7px;"px;">
                     <div class="flex">
                         <span class="counter" id="encyclopedia-counter">
                             0 Items
@@ -3085,9 +3086,9 @@ function loadTaskDefaults() {
                 // Preserve completion when a task was only renamed in the current blueprint.
                 const taskNameAliases = {
                     'claim first daily footprint': 'Claim First Daily Footprint',
-                    'buy 1st star anchor from the loomix mart': 'Buy 1st Star Anchor - Loomix Mart',
-                    'buy 2nd star anchor from the loomix mart': 'Buy 2nd Star Anchor - Loomix Mart',
-                    'buy 3rd star anchors from the loomix mart': 'Buy 3rd Star Anchor - Loomix Mart',
+                    'buy 1st star anchor from the loomix mart': 'Buy 1st Star Anchor',
+                    'buy 2nd star anchor from the loomix mart': 'Buy 2nd Star Anchor',
+                    'buy 3rd star anchors from the loomix mart': 'Buy 3rd Star Anchor',
                     'starsea voyage - visit a new planet': 'Starsea Voyage - Visit 1 New Planet',
                     'collect starry surprise balloon (1)': 'Find Starry Surprise Bells (1)',
                     'collect starry surprise balloon (2)': 'Find Starry Surprise Bells (2)',
@@ -3636,7 +3637,7 @@ function loadTaskDefaults() {
                 .ingredient-card p{overflow-wrap:anywhere}
                 .cooking-dish-card p{line-height:1.45}
                 .redemption-reminder{margin-top:20px}.redemption-reminder input[type=date]{width:auto;display:inline-block;margin:6px 8px 6px 0}
-                .compact-button{width:auto!important;padding:7px 12px!important}.latest-code{margin-top:12px;padding:12px;border:1px solid rgba(120,120,120,.3);border-radius:10px}
+                .compact-button{width:auto!important;padding:7px 12px!important}.latest-code{margin-top:3px;padding:12px;border:1px solid rgba(120,120,120,.3);border-radius:10px}
                 .museum-switch{display:flex;gap:8px;margin:12px 0}.museum-switch button{width:auto}.museum-switch button.active{outline:2px solid currentColor}
                 .museum-zone{margin:18px 0}.museum-entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 8px;border-bottom:1px solid rgba(120,120,120,.18)}
                 .museum-entry>strong{min-width:220px;flex:1}.museum-checks{display:flex;flex-wrap:wrap;gap:10px}.museum-checks label{display:inline-flex;align-items:center;gap:4px;font-size:.92em;white-space:nowrap}.museum-checks input{accent-color:#6b8e72}
@@ -3672,7 +3673,7 @@ function loadTaskDefaults() {
                 .museum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
                 .museum-specimen-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card);transition:opacity .18s ease,filter .18s ease}
                 .museum-specimen-card.museum-complete{opacity:.48;filter:saturate(.55)}
-                .museum-specimen-image{height:116px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:rgba(130,130,130,.1);font-size:2.2rem}
+                .museum-specimen-image{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:rgba(130,130,130,.1);font-size:2.2rem}
                 .museum-specimen-image>div{width:100%;height:100%}.museum-specimen-image img{width:100%;height:100%;object-fit:cover}
                 .museum-specimen-name{min-height:2.5em;line-height:1.25}
                 .museum-checks{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
@@ -3703,7 +3704,7 @@ function loadTaskDefaults() {
                 .dish-detail-value{font-weight:700;color:var(--text);letter-spacing:.1px;}
                 .dish-appliance .dish-detail-value{display:inline-block;padding:2px 9px;border:1px solid rgba(255,140,90,.38);border-radius:7px;background:rgba(255,140,90,.12);color:var(--accent);}
                 .dish-status{margin:10px 0 5px!important;}
-                .museum-specimen-image{padding:7px;}
+                .museum-specimen-image{padding:0;}
                 .museum-specimen-image>div{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
                 .museum-specimen-image img,.museum-specimen-image .item-image{width:100%;height:100%;object-fit:contain!important;object-position:center center;}
                 .museum-specimen-image .item-image-placeholder{width:100%;height:100%;}
@@ -3746,7 +3747,7 @@ function loadTaskDefaults() {
             backToTopStyle.textContent=`
                 html{scroll-behavior:auto!important;scroll-padding-top:0!important;}
                 body{scroll-behavior:auto!important;}
-                .back-to-top-button{position:fixed!important;right:clamp(12px,2.2vw,26px)!important;bottom:clamp(16px,3vh,28px)!important;z-index:9999!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;background:var(--accent,#e99a69)!important;color:#fff!important;font-size:25px!important;font-weight:800!important;line-height:1!important;box-shadow:0 4px 16px rgba(0,0,0,.2)!important;display:grid!important;place-items:center!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease,background .2s ease,box-shadow .2s ease,visibility 0s linear .8s!important;cursor:pointer!important;}
+                .back-to-top-button{position:fixed!important;right:clamp(12px,2.2vw,26px)!important;bottom:clamp(16px,3vh,28px)!important;z-index:9999!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0 0 3px 0!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;background:var(--accent,#e99a69)!important;color:#fff!important;font-size:25px!important;font-weight:800!important;line-height:1!important;box-shadow:0 4px 16px rgba(0,0,0,.2)!important;display:grid!important;place-items:center!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease,background .2s ease,box-shadow .2s ease,visibility 0s linear .8s!important;cursor:pointer!important;}
                 .back-to-top-button.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition-delay:0s!important;}
                 .back-to-top-button:hover{filter:brightness(1.1);transform:translateY(-2px)!important;box-shadow:0 7px 20px rgba(0,0,0,.25)!important;}
                 .back-to-top-button:active{filter:brightness(.9);transform:translateY(1px)!important;}
@@ -6718,19 +6719,19 @@ TASK_GROUPS.medium = [
     'Refill Trading Post (2)',
     'Refill Trading Post (3)',
     'Cooking - Max Daily Limit',
-    'Miracle Dish - Baked Rice Pudding (Wheat Cake alternative but miss out on buff)',
-    'Miracle Dish - Steamed Seafood',
-    'Miracle Dish - Veggie Stir-Fry (Bamboo Shoot only)',
-    'Miracle Dish - Catch of the Day Soup',
-    'Miracle Dish - Sizzling Mixed Fruit Skewers',
-    'Miracle Dish - Blissful Floral & Fruit Tea',
-    'Miracle Dish - Seafood Combo Noodle Soup (Veggie Soba alternative but veggies better used elsewhere)',
-    'Miracle Dish - Tomato Potato Cakes (not recommended to grind)',
+    'Miracle Dish - Dessert Tower',
+    'Miracle Dish - Stew',
+    'Miracle Dish - Blazing Stir-Fry',
+    'Miracle Dish - Claypot Soup',
+    'Miracle Dish - Mega Skewer',
+    'Miracle Dish - Barrel Punch',
+    'Miracle Dish - Bountiful Rice',
+    'Miracle Dish - Golden Fry Bowl ',
     'Chop Remaining Trees',
     'Harvest all basic flowers'
 ];
 TASK_GROUPS.low = [
-    'Buy Loomix Curated Apparel: I',
+    'Buy Loomix Curated Apparel: I from Loomix Mart',
     'Buy Hexia Inspo Gift Box I',
     'Buy Hexia Inspo Gift Box II',
     'Buy Hexia Inspo Gift Box III',
@@ -6833,7 +6834,7 @@ function ppGetNeighborTaskInfo(taskText) {
 function ppGetTaskDisplayGroup(task, group) {
     const text = String(task.text || '').trim();
     if (group === 'immediate') {
-        if (/^Buy (?:1st|2nd|3rd) Star Anchor - Loomix Mart$/i.test(text)) return 'star-anchors';
+        if (/^Buy (?:1st|2nd|3rd) Star Anchor$/i.test(text)) return 'star-anchors';
         if (/^Deliver StarDash Order \(\d+\)$/i.test(text)) return 'stardash';
     }
     if (group === 'high') {
@@ -7107,6 +7108,7 @@ function renderDailyTasks() {
       .pp-task-dot{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0;cursor:pointer;flex:0 0 34px}
       .pp-task-dot input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
       .pp-task-dot-mark{display:grid;place-items:center;width:31px;height:31px;border:2px solid #d99a58;border-radius:50%;background:transparent;color:var(--text);font-size:.82rem;font-weight:700;line-height:1;transition:background .15s ease,border-color .15s ease,color .15s ease}
+      #d79f76b3-279e-4d97-83ce-9c24f6771993 .pp-task-dot-mark{font-size:.7rem}
       .pp-task-dot input:checked+.pp-task-dot-mark{background:#e7a15d;border-color:#e7a15d;color:#24180f}
       .pp-task-dot input:focus-visible+.pp-task-dot-mark{outline:3px solid rgba(231,161,93,.35);outline-offset:3px}
       .pp-task-dot-remove{width:15px;min-width:15px;height:18px;padding:0;background:transparent;color:var(--dim);font-size:13px;line-height:1;opacity:.25}
@@ -7798,7 +7800,7 @@ if (typeof calculateCookingProfit === 'function') {
     ppGetTaskDisplayGroup = function(task,group){
         const text=String(task.text||'').trim();
         if(group==='immediate'){
-            if(/^Buy (?:1st|2nd|3rd) Star Anchor - Loomix Mart$/i.test(text))return 'star-anchors';
+            if(/^Buy (?:1st|2nd|3rd) Star Anchor$/i.test(text))return 'star-anchors';
             if(/^Deliver StarDash Order \(\d+\)$/i.test(text))return 'stardash';
         }
         if(group==='high'){
@@ -7898,14 +7900,14 @@ if (typeof calculateCookingProfit === 'function') {
                 }else if(key==='miracle-feast'){
                     displayLabel='Miracle Feast';
                     const feast=[
-                      ['Miracle Dish - Baked Rice Pudding','🎂','Dessert Tower · Recommended: Baked Rice Pudding. Wheat Cake is an alternative, but misses the buff.'],
-                      ['Miracle Dish - Steamed Seafood','🍲','Stew · Recommended: Steamed Seafood.'],
-                      ['Miracle Dish - Veggie Stir-Fry','🥘','Blazing Stir-Fry · Recommended: Veggie Stir-Fry using Bamboo Shoot only.'],
-                      ['Miracle Dish - Catch of the Day Soup','🥣','Claypot Soup · Recommended: Catch of the Day Soup.'],
-                      ['Miracle Dish - Sizzling Mixed Fruit Skewers','🍢','Mega Skewer · Recommended: Sizzling Mixed Fruit Skewers.'],
-                      ['Miracle Dish - Blissful Floral & Fruit Tea','🍹','Barrel Punch · Recommended: Blissful Floral & Fruit Tea.'],
-                      ['Miracle Dish - Seafood Combo Noodle Soup','🍛','Bountiful Rice · Recommended: Seafood Combo Noodle Soup. Veggie Soba is an alternative, but vegetables are better used elsewhere.'],
-                      ['Miracle Dish - Tomato Potato Cakes','🥟','Golden Fry Bowl · Recommended: Tomato Potato Cakes, but not recommended to grind due to limited resources.']
+                      ['Miracle Dish - Dessert Tower','🎂','Dessert Tower'],
+                      ['Miracle Dish - Stew','🍲','Stew'],
+                      ['Miracle Dish - Blazing Stir-Fry','🥘','Blazing Stir-Fry'],
+                      ['Miracle Dish - Claypot Soup','🥣','Claypot Soup'],
+                      ['Miracle Dish - Mega Skewer','🍢','Mega Skewer'],
+                      ['Miracle Dish - Barrel Punch','🍹','Barrel Punch'],
+                      ['Miracle Dish - Bountiful Rice','🍛','Bountiful Rice'],
+                      ['Miracle Dish - Golden Fry Bowl','🥟','Golden Fry Bowl']
                     ];
                     const ordered=feast.map(([prefix])=>related.find(candidate=>String(candidate.text).startsWith(prefix))).filter(Boolean);
                     display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,feast.map(x=>x[1]),feast.map(x=>x[2]),null,'pp-numbered-task-cluster');
@@ -8031,11 +8033,63 @@ if (typeof calculateCookingProfit === 'function') {
         input.onkeydown=e=>{if(e.key==='Enter')save.click();if(e.key==='Escape'){input.value=quantity;toggle(false);}};
         row.append(text,edit,minus,input,plus,save);toggle(false);return row;
     }
-    function ppMissingStarControls(item){
-        const missing=[1,2,3].filter(n=>!(Number(item.inventoryByStar?.[n])>0));if(!missing.length)return null;
-        const wrap=document.createElement('div'),toggle=document.createElement('button'),panel=document.createElement('div');toggle.type='button';toggle.className='pp-inventory-compact-edit';toggle.textContent='+ Add missing stars';panel.hidden=true;
-        const inputs=missing.map(n=>{const label=document.createElement('label');label.textContent=n+'★ ';const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.placeholder='Quantity';input.style.width='85px';label.append(input);panel.append(label);return [n,input];});
-        const save=document.createElement('button');save.type='button';save.textContent='✓ Save';save.className='secondary';save.onclick=()=>{if(inputs.some(([n,i])=>i.value!==''&&(!Number.isSafeInteger(Number(i.value))||Number(i.value)<0))){alert('Enter whole quantities.');return;}item.inventoryByStar ||= {1:0,2:0,3:0};inputs.forEach(([n,i])=>{if(Number(i.value)>0)item.inventoryByStar[n]=Number(i.value);});item.discovered=true;saveIngredients();renderInventory();refreshInventoryCookingDisplays();};panel.append(save);toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.textContent=panel.hidden?'+ Add missing stars':'− Cancel';};wrap.append(toggle,panel);return wrap;
+    function ppMissingStarControls(item) {
+        const missing = [1, 2, 3].filter(n => Number(item.inventoryByStar?.[n] || 0) === 0);
+        if (!missing.length) return null;
+
+        const wrap = document.createElement('div');
+        const toggle = document.createElement('button');
+        const br = document.createElement('br');
+        const panel = document.createElement('div');
+
+        toggle.type = 'button';
+        toggle.className = 'pp-inventory-compact-edit-toggle';
+        toggle.textContent = 'Add missing stars';
+        panel.hidden = true;
+
+        const inputs = missing.map(n => {
+        const label = document.createElement('label');
+        label.textContent = `${n}★ `;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = 0;
+        input.step = 1;
+        input.placeholder = 'Quantity';
+        input.style.width = '85px';
+        label.append(input);
+        panel.append(label);
+        return { n, input };
+        });
+
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.textContent = 'Save';
+        save.className = 'secondary';
+        save.onclick = () => {
+        if (inputs.some(({ i }) => i.value && (!Number.isSafeInteger(Number(i.value)) || Number(i.value) < 0))) {
+          alert('Enter whole quantities');
+          return;
+        }
+        item.inventoryByStar = item.inventoryByStar || { 1: 0, 2: 0, 3: 0 };
+        inputs.forEach(({ n, input }) => {
+          if (Number(input.value) > 0) {
+            item.inventoryByStar[n] = Number(input.value);
+            item.discovered = true;
+          }
+        });
+        saveIngredients();
+        renderInventory();
+        refreshInventoryCookingDisplays();
+        };
+
+        panel.append(save);
+        toggle.onclick = () => {
+        panel.hidden = !panel.hidden;
+        toggle.textContent = panel.hidden ? 'Add missing stars' : 'Cancel';
+        };
+
+        wrap.append(toggle, br, panel);
+        return wrap;
     }
 
     editInventoryQuantity = function(id){
@@ -8257,14 +8311,15 @@ if (typeof calculateCookingProfit === 'function') {
       const notes=document.createElement('div');
       notes.className='pp-miracle-feast-notes';
       const recommendations=[
-        '🎂 Dessert Tower — Baked Rice Pudding (Wheat Cake is an alternative, but misses the buff).',
-        '🍲 Stew — Steamed Seafood.',
-        '🥘 Blazing Stir-Fry — Veggie Stir-Fry using Bamboo Shoot only.',
-        '🥣 Claypot Soup — Catch of the Day Soup.',
-        '🍢 Mega Skewer — Sizzling Mixed Fruit Skewers.',
-        '🍹 Barrel Punch — Blissful Floral & Fruit Tea.',
-        '🍛 Bountiful Rice — Seafood Combo Noodle Soup (Veggie Soba is an alternative, but vegetables are better used elsewhere).',
-        '🥟 Golden Fry Bowl — Tomato Potato Cakes (not recommended to grind due to limited resources).'
+        'Miracle Dishes Recommendations:',
+        '🎂 Dessert Tower - Baked Rice Pudding (Wheat Cake is an alternative, but misses the buff).',
+        '🍲 Stew - Steamed Seafood.',
+        '🥘 Blazing Stir-Fry - Veggie Stir-Fry using Bamboo Shoot only.',
+        '🥣 Claypot Soup - Catch of the Day Soup.',
+        '🍢 Mega Skewer - Sizzling Mixed Fruit Skewers.',
+        '🍹 Barrel Punch - Blissful Floral & Fruit Tea.',
+        '🍛 Bountiful Rice - Seafood Combo Noodle Soup (Veggie Soba is an alternative, but vegetables are better used elsewhere).',
+        '🥟 Golden Fry Bowl - Tomato Potato Cakes (not recommended to grind due to limited resources).'
       ];
       recommendations.forEach(line=>{const p=document.createElement('p');p.textContent=line;notes.appendChild(p);});
       const stack=document.createElement('div');stack.className='pp-task-cluster-stack';stack.append(row,notes);return stack;
@@ -8457,7 +8512,7 @@ if (typeof calculateCookingProfit === 'function') {
     .pp-inventory-quantity-row.pp-inventory-compact-line:has(.pp-inventory-compact-input:not([hidden])){padding:7px 9px!important;border:1px solid var(--border)!important;border-radius:8px!important;background:rgba(255,255,255,.035)!important}
     .pp-inventory-compact-line{flex-wrap:nowrap!important;gap:4px!important;min-width:0}
     .pp-inventory-compact-label{flex:0 0 auto!important;min-width:0!important;white-space:nowrap!important;font-size:.88rem}
-    .pp-inventory-compact-edit{flex:0 0 auto!important;white-space:nowrap!important;margin-left:2px!important}
+    .pp-inventory-compact-edit{flex:0 0 auto!important;white-space:nowrap!important;margin-left:0!important}
     .pp-collapse-shell{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
     .compact-tool-details>summary{font-size:inherit;line-height:normal}
     .pp-collapse-content{padding:16px;margin:0;border:1px solid var(--border);border-top:0;border-radius:0 0 10px 10px;background:var(--card)}
@@ -8470,8 +8525,8 @@ if (typeof calculateCookingProfit === 'function') {
     .pp-neighbor-legend{margin-top:12px!important}
     .pp-inventory-compact-edit{
       background:transparent!important;border:0!important;box-shadow:none!important;
-      color:#d98a79!important;padding:2px 4px!important;min-width:0!important;
-      font-size:.78rem!important;font-weight:500!important;text-decoration:underline;
+      color:#d98a79!important;padding:0 4px 2px 4px!important;min-width:0!important;
+      font-size:.78rem!important;font-weight:500!important;text-decoration:none;
     }
     .pp-inventory-save-check{
       background:transparent!important;border:0!important;box-shadow:none!important;
@@ -8483,8 +8538,8 @@ if (typeof calculateCookingProfit === 'function') {
     .pp-inventory-compact-input{-moz-appearance:textfield!important;appearance:textfield!important}
 
     .pp-task-dot-mark{position:relative;overflow:visible!important}
-    .pp-task-dot input:checked+.pp-task-dot-mark{background:rgba(100,155,112,.16)!important;border-color:#83b990!important;color:var(--text)!important}
-    .pp-task-dot input:checked+.pp-task-dot-mark:after{content:'✓';position:absolute;right:-3px;top:-4px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:#83b990;color:#193c27;font-size:11px;line-height:1;font-weight:700}
+    .pp-task-dot input:checked+.pp-task-dot-mark{background:rgba(100,155,112,.16)!important;border-color:#52607A!important;color:var(--text)!important}
+    .pp-task-dot input:checked+.pp-task-dot-mark:after{content:'✓';position:absolute;right:-3px;top:-4px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:#52607A;color:#193c27;font-size:11px;line-height:1;font-weight:700}
     .settings-card{padding-top:8px!important}
     .settings-card>.subtitle{margin-top:0!important;padding-top:0!important}
     .add-task-card .pp-collapse-content{padding-top:8px!important}
@@ -8492,7 +8547,7 @@ if (typeof calculateCookingProfit === 'function') {
     #inventory-list.ingredient-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))!important}
     #inventory-list .pp-inventory-compact-line{overflow-x:auto;scrollbar-width:thin}
     #inventory-list .pp-inventory-compact-line [hidden]{display:none!important}
-    #inventory-list .pp-inventory-compact-line .pp-inventory-step{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;width:24px!important;min-width:24px!important;height:28px!important;flex:0 0 24px}
+    #inventory-list .pp-inventory-compact-line .pp-inventory-step{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;width:24px!important;min-width:24px!important;height:28px!important;flex:0 0 24px;color: var(--accent, #e9a17f)!important;}
     #inventory-list .pp-inventory-compact-line .pp-inventory-compact-input{width:64px!important;min-width:48px!important;flex:0 1 64px}
     #inventory-list .pp-inventory-save-check{flex:0 0 auto!important}
     .ingredient-price.pp-star-tier-price{font-weight:400!important}
