@@ -3685,7 +3685,7 @@ function loadTaskDefaults() {
                 .dish-ingredients-heading{font-weight:700;margin-top:8px!important}
                 .dish-ingredient-line{padding-left:12px}
                 .dish-price-line{font-weight:600}
-                .item-image-placeholder{display:flex;align-items:center;justify-content:center;width:100%;min-height:112px;border-radius:10px;background:rgba(130,130,130,.12);font-size:2rem}
+                .item-image-placeholder{display:flex;align-items:center;justify-content:center;width:100%;min-height:150px;border-radius:10px;background:rgba(130,130,130,.12);font-size:2rem}
                 .museum-zone{margin:22px 0}.museum-zone h3{margin:0 0 12px}
                 .museum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
                 .museum-specimen-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card);transition:opacity .18s ease,filter .18s ease}
@@ -7897,19 +7897,10 @@ if (typeof calculateCookingProfit === 'function') {
                 }else if(key.startsWith('neighbor:')){
                     const info=ppGetNeighborTaskInfo(task.text);const neighbor=info?.neighbor||key.slice('neighbor:'.length);
                     displayLabel=neighbor;display=ppCreateNeighborCard(neighbor,related);
-                } else if (key === 'catch golden fish') {
-                    displayLabel = 'Catch Golden Fish';
-                    const ordered = related
-                    .slice()
-                    .sort((a, b) => (String(a.text).includes('River') ? -1 : 1));
-                    display = window.ppCreateTaskClusterWithTitles(
-                    displayLabel,
-                    ordered,
-                    ['River', 'Sea'],
-                    ['River', 'Sea'].map((x) => `Catch Golden Fish (${x})`),
-                    null,
-                    'pp-numbered-task-cluster pp-golden-fish-cluster'
-                );
+                }else if(key==='catch-golden-fish'){
+                    displayLabel='Catch Golden Fish';
+                    const ordered=related.slice().sort((a,b)=>String(a.text).includes('River')?-1:1);
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['River','Sea'],['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),null,'pp-numbered-task-cluster');
                 }else if(key==='trading-post-refill'){
                     displayLabel='Refill Trading Post';
                     const ordered=related.slice().sort((a,b)=>{const n=t=>Number(String(t.text).match(/\((\d+)\)/)?.[1]||1);return n(a)-n(b);});
