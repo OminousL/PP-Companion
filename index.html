@@ -7072,7 +7072,7 @@ function renderDailyTasks() {
             related.forEach(candidate => consumed.add(String(candidate.id)));
             let display;
             let displayLabel = '';
-            } else if (key === 'star-anchors') {
+            if (key === 'star-anchors') {
               displayLabel = 'Buy 3 Star Anchors';
               const order = { '1st': 1, '2nd': 2, '3rd': 3 };
               const ordered = related.slice().sort(
