@@ -6851,7 +6851,7 @@ function ppGetNeighborTaskInfo(taskText) {
 function ppGetTaskDisplayGroup(task, group) {
     const text = String(task.text || '').trim();
     if (group === 'immediate') {
-        if (/^Buy (?:1st|2nd|3rd) Star Anchor$/i.test(text)) return 'star-anchors';
+        if (/^Buy (?:1st|2nd|3rd) Star Anchor - Loomix Mart$/i.test(text)) return 'star-anchors';
         if (/^Deliver StarDash Order \(\d+\)$/i.test(text)) return 'stardash';
     }
     if (group === 'high') {
@@ -7817,7 +7817,7 @@ if (typeof calculateCookingProfit === 'function') {
     ppGetTaskDisplayGroup = function(task,group){
         const text=String(task.text||'').trim();
         if(group==='immediate'){
-            if(/^Buy (?:1st|2nd|3rd) Star Anchor$/i.test(text))return 'star-anchors';
+            if(/^Buy (?:1st|2nd|3rd) Star Anchor - Loomix Mart$/i.test(text))return 'star-anchors';
             if(/^Deliver StarDash Order \(\d+\)$/i.test(text))return 'stardash';
         }
         if(group==='high'){
@@ -7900,14 +7900,7 @@ if (typeof calculateCookingProfit === 'function') {
                 }else if(key==='catch-golden-fish'){
                     displayLabel='Catch Golden Fish';
                     const ordered=related.slice().sort((a,b)=>String(a.text).includes('River')?-1:1);
-                    display=window.ppCreateTaskClusterWithTitles(
-                    displayLabel,
-                    ordered,
-                    ['River','Sea'],
-                    ['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),
-                    null,
-                    'pp-numbered-task-cluster pp-golden-fish-cluster'
-                );
+                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['River','Sea'],['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),null,'pp-numbered-task-cluster');
                 }else if(key==='trading-post-refill'){
                     displayLabel='Refill Trading Post';
                     const ordered=related.slice().sort((a,b)=>{const n=t=>Number(String(t.text).match(/\((\d+)\)/)?.[1]||1);return n(a)-n(b);});
