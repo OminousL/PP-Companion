@@ -694,7 +694,7 @@
 
             .item-image {
                 width: 100%;
-                height: 126px;
+                height: 150px;
                 object-fit: contain;
                 display: block;
                 background: rgba(18, 22, 41, 0.7);
@@ -708,7 +708,7 @@
 
             .item-image-placeholder {
                 width: 100%;
-                height: 126px;
+                height: 150px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -759,7 +759,7 @@
 
             .ingredient-card .item-image-placeholder {
                 width: 100%;
-                height: 128px;
+                height: 150px;
             }
 
             .ingredient-card {
@@ -899,7 +899,7 @@
         .inventory-item-actions button{margin:0;padding:7px 14px 10px 14px}
 /*        .inventory-item-actions button{flex:1 1 auto}*/
         .dish-proficiency-line select{display:inline-block;width:auto;max-width:100%;margin:4px 0 0;padding:5px 8px;font-size:.9rem}
-        .item-image,.dish-image-frame img{object-fit:contain;background: rgba(130, 130, 130, .1);width:100%;height:128px;display:block;border-radius:10px}
+        .item-image,.dish-image-frame img{object-fit:contain;background: rgba(130, 130, 130, .1);width:100%;height:150px;display:block;border-radius:10px}
         .companion-editor-overlay{z-index:10000}
         @media(max-width:620px){.inventory-tools-row select,.dish-search-row select{flex:1 1 100%;width:100%}.inventory-add-row input[list]{flex:1 1 100%}.inventory-add-row select{flex:1 1 120px}.dish-add-compact{align-items:flex-start}.inventory-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-summary-grid .item-card{padding:8px 6px}.inventory-summary-grid .item-card p{font-size:.72rem}.inventory-summary-grid .item-card h2{font-size:1.15rem}}
 </style>
@@ -4885,7 +4885,7 @@ function loadTaskDefaults() {
                 return null;
             }
             function createIngredientImage(item) {
-                const wrapper=document.createElement('div');const plant=['crop','flower','fruit','mushroom','vegetable','grain','seed'].includes(String(item.category||'').toLowerCase());const img=document.createElement('img');img.className='item-image';img.style.cssText='width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:rgba(130, 130, 130, .1);border-radius:10px';img.src=item.image||catalogImageUrl(item.name,plant?'crop':'creature');img.alt=item.name;img.loading='lazy';
+                const wrapper=document.createElement('div');const plant=['crop','flower','fruit','mushroom','vegetable','grain','seed'].includes(String(item.category||'').toLowerCase());const img=document.createElement('img');img.className='item-image';img.style.cssText='width:100%;height:150px;display:block;object-fit:contain;object-position:center;background:rgba(130, 130, 130, .1);border-radius:10px';img.src=item.image||catalogImageUrl(item.name,plant?'crop':'creature');img.alt=item.name;img.loading='lazy';
                 img.onerror=()=>{if(img.dataset.apiAttempted==='yes'){wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());return;}img.dataset.apiAttempted='yes';resolveMiracleParadeImage(item.name,plant?'crops':'creatures').then(url=>{if(url)img.src=url;else{wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());}});};wrapper.appendChild(img);return wrapper;
             }
             function saveIngredients() {
@@ -5148,7 +5148,7 @@ function loadTaskDefaults() {
                 img.className = 'item-image';
                 img.alt = item.name;
                 img.loading = 'lazy';
-                img.style.cssText = 'width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:rgba(130, 130, 130, .1);border-radius:10px';
+                img.style.cssText = 'width:100%;height:150px;display:block;object-fit:contain;object-position:center;background:rgba(130, 130, 130, .1);border-radius:10px';
                 let finished = false;
                 let triedApi = false;
                 const showFallback = () => {
@@ -7652,7 +7652,7 @@ if (typeof calculateCookingProfit === 'function') {
         const wrapper=document.createElement('div');
         const img=document.createElement('img');
         img.className='item-image';img.alt=item.name;img.loading='lazy';
-        img.style.cssText='width:100%;height:128px;display:block;object-fit:contain;object-position:center;background:rgba(130, 130, 130, .1);border-radius:10px';
+        img.style.cssText='width:100%;height:150px;display:block;object-fit:contain;object-position:center;background:rgba(130, 130, 130, .1);border-radius:10px';
         wrapper.appendChild(img);
         let finished=false,apiTried=false;
         const placeholder=()=>{if(finished)return;finished=true;wrapper.innerHTML='';wrapper.appendChild(createImagePlaceholder());};
