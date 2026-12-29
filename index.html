@@ -7897,10 +7897,19 @@ if (typeof calculateCookingProfit === 'function') {
                 }else if(key.startsWith('neighbor:')){
                     const info=ppGetNeighborTaskInfo(task.text);const neighbor=info?.neighbor||key.slice('neighbor:'.length);
                     displayLabel=neighbor;display=ppCreateNeighborCard(neighbor,related);
-                }else if(key==='catch-golden-fish'){
-                    displayLabel='Catch Golden Fish';
-                    const ordered=related.slice().sort((a,b)=>String(a.text).includes('River')?-1:1);
-                    display=window.ppCreateTaskClusterWithTitles(displayLabel,ordered,['River','Sea'],['River','Sea'].map(x=>`Catch Golden Fish · ${x}`),null,'pp-numbered-task-cluster');
+                } else if (key === 'catch golden fish') {
+                    displayLabel = 'Catch Golden Fish';
+                    const ordered = related
+                    .slice()
+                    .sort((a, b) => (String(a.text).includes('River') ? -1 : 1));
+                    display = window.ppCreateTaskClusterWithTitles(
+                    displayLabel,
+                    ordered,
+                    ['River', 'Sea'],
+                    ['River', 'Sea'].map((x) => `Catch Golden Fish (${x})`),
+                    null,
+                    'pp-numbered-task-cluster pp-golden-fish-cluster'
+                );
                 }else if(key==='trading-post-refill'){
                     displayLabel='Refill Trading Post';
                     const ordered=related.slice().sort((a,b)=>{const n=t=>Number(String(t.text).match(/\((\d+)\)/)?.[1]||1);return n(a)-n(b);});
