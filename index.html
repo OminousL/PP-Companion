@@ -7073,24 +7073,10 @@ function renderDailyTasks() {
             let display;
             let displayLabel = '';
             if (key === 'star-anchors') {
-              displayLabel = 'Buy 3 Star Anchors';
-              const order = { '1st': 1, '2nd': 2, '3rd': 3 };
-              const ordered = related.slice().sort(
-                (a, b) =>
-                  (order[String(a.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99) -
-                  (order[String(b.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99)
-              );
-              const titles = ordered.map(t =>
-                String(t.text || '').replace(/\s*-\s*Loomix Mart$/i, '').trim()
-              );
-              display = window.ppCreateTaskClusterWithTitles(
-                displayLabel,
-                ordered,
-                ordered.map((_, i) => String(i + 1)),
-                titles,
-                null,
-                'pp-star-anchor-cluster'
-              );
+                displayLabel = 'Buy 3 Star Anchors';
+                const order = {'1st':1,'2nd':2,'3rd':3};
+                related.sort((a,b) => (order[String(a.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99) - (order[String(b.text).match(/^(?:Buy )?(1st|2nd|3rd)/i)?.[1]] || 99));
+                display = ppCreateTaskCluster(displayLabel, related, 'https://gameta.gg/petit-planet/guides/how-to-get-star-anchors/', related.map((_,i)=>String(i+1)), 'pp-star-anchor-cluster');
             } else if (key === 'stardash') {
                 displayLabel = 'StarDash orders';
                 related.sort((a,b) => Number(String(a.text).match(/\((\d+)\)/)?.[1] || 0) - Number(String(b.text).match(/\((\d+)\)/)?.[1] || 0));
