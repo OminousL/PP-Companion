@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T01:30:31Z",
+  "updatedAt": "2026-12-30T02:41:10Z",
   "sources": {
     "game8": {
       "status": "stale",
@@ -14,7 +14,7 @@
       "status": "ok",
       "label": "Gameta",
       "url": "https://gameta.gg/petit-planet/codes/",
-      "lastSuccessAt": "2026-12-30T01:30:31Z",
+      "lastSuccessAt": "2026-12-30T02:41:10Z",
       "count": 17
     }
   },
